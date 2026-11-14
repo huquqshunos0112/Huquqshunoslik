@@ -149,6 +149,10 @@ h2{font-size:22px}h3{font-size:18px}
 .ill{width:min(300px,72vw)}
 @media(min-width:900px){.hg{grid-template-columns:1fr;max-width:520px}.ill{order:0;width:min(340px,100%)}.hx{text-align:center}.lg2{margin:18px auto 0}.hx .sub{margin:0 auto}}
 .hbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hbtn .btn{flex:1 1 160px}
+.sqs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sq{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;border:1px solid}
+.sg{background:#dcfce7;color:#166534;border-color:#86efac}
+.sr{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
 </style>
 </head>
 <body>
@@ -268,7 +272,9 @@ const cmp = (a, b) => a.sinf - b.sinf || (a.bobNo || 0) - (b.bobNo || 0) || a.ma
 const ordered = () => db.tests.filter(t => live(t).length).sort(cmp);
 const pct = r => r.score >= r.total - 1e-9 ? 100 : Math.min(99, Math.round(r.score / r.total * 100));
 const best = (sid, tid) => Math.max(0, ...db.results.filter(r => r.sid === sid && r.tid === tid).map(pct));
-const unlockedIdx = sid => { const o = ordered(); let i = 0; while (i < o.length && best(sid, o[i].id) === 100) i++; return i; };
+const PASS = 90;
+const sqHtml = r => (!r.det || !r.det.length) ? '' : `<div class="sqs">${r.det.map((d, i) => `<span class="sq ${d.ok ? 'sg' : 'sr'}" title="${i + 1}-savol">${i + 1}</span>`).join('')}</div>`;
+const unlockedIdx = sid => { const o = ordered(); let i = 0; while (i < o.length && best(sid, o[i].id) >= PASS) i++; return i; };
 
 
 
@@ -656,7 +662,7 @@ function anStud() {
   const rs = lastRes(sid);
   if (!rs.length) return `<div class="card">${sel}<p class="mut">Bu o'quvchi hali test topshirmagan.</p></div>`;
   const A = agg(rs), B = agg2(rs), P = o => Math.round(o.c / o.n * 100);
-  const avg = Math.round(rs.reduce((a, r) => a + pct(r), 0) / rs.length), done = rs.filter(r => pct(r) === 100).length;
+  const avg = Math.round(rs.reduce((a, r) => a + pct(r), 0) / rs.length), done = rs.filter(r => pct(r) >= PASS).length;
   const bobs = Object.values(B.bob).sort((a, b) => a.ord - b.ord), mavs = Object.values(B.mav).sort((a, b) => cmp(a.t, b.t));
   const bbs = Object.values(B.bb).map(o => Object.assign(o, { p: P(o) }));
   const str = bbs.filter(o => o.p >= 80).sort((a, b) => b.p - a.p), weak = bbs.filter(o => o.p < 60).sort((a, b) => a.p - b.p);
@@ -666,7 +672,7 @@ function anStud() {
   const rec = recsOf(rs);
   const traps = Object.entries(A.trap).sort((a, b) => b[1] - a[1]);
   return `<div class="card">${sel}
-  <div class="sumr"><div class="dsv big3">${donut(avg)}</div><div><h3>Umumiy daraja: ${daraja(avg)}</h3><p class="mut">Topshirilgan mavzu: ${rs.length} · 100% o'zlashtirilgan: ${done}<br>Eng so'nggi urinishlar asosida. Kuchli: 80% va undan yuqori, o'rta: 60–79%, zaif: 60% dan past.</p></div></div></div>
+  <div class="sumr"><div class="dsv big3">${donut(avg)}</div><div><h3>Umumiy daraja: ${daraja(avg)}</h3><p class="mut">Topshirilgan mavzu: ${rs.length} · o'tilgan (${PASS}%+): ${done}<br>Eng so'nggi urinishlar asosida. Kuchli: 80% va undan yuqori, o'rta: 60–79%, zaif: 60% dan past.</p></div></div></div>
   <div class="card"><h2>${ic('book')} Bob bo'yicha o'zlashtirish</h2><div class="dg">${bobs.map(o => dcard(o.name, `${o.c}/${o.n} savol`, P(o))).join('')}</div></div>
   <div class="card"><h2>${ic('layers')} Mavzu bo'yicha o'zlashtirish</h2><div class="dg">${mavs.map(o => dcard(o.name, `${o.c}/${o.n} savol`, P(o))).join('')}</div></div>
   <div class="card"><h2>${ic('chart')} Blum taksonomiyasi</h2><div class="dg">${bl.map(x => x.o ? dcard(x.nm, `${x.o.c}/${x.o.n} savol`, P(x.o)) : `<div class="dc"><div class="dn">${x.nm}</div><div class="mut">Savol yo'q</div></div>`).join('')}</div>
@@ -674,6 +680,7 @@ function anStud() {
   <p><b class="bad">Kamchiliklari:</b> ${weakBl.length ? weakBl.map(x => x.nm + ' (' + P(x.o) + '%)').join(', ') : "aniq zaif daraja aniqlanmadi"}</p></div>
   <div class="g2"><div class="card"><h2 class="ok">${ic('check')} Yutuqlar</h2><p class="mut">Bilim birliklari, 80% va undan yuqori.</p>${str.length ? str.map(o => bbRow(o, false)).join('') : `<p class="mut">Hozircha yo'q.</p>`}</div>
   <div class="card"><h2 class="bad">${ic('edit')} Kamchiliklar</h2><p class="mut">Bilim birliklari, 60% dan past. Darslik betlari xato qilingan savollar bo'yicha.</p>${weak.length ? weak.map(o => bbRow(o, true)).join('') : `<p class="mut">Aniq kamchilik aniqlanmadi.</p>`}</div></div>
+  <div class="card"><h2>Savollar bo'yicha natija</h2><p class="mut">Yashil: to'g'ri, qizil: noto'g'ri. Eng so'nggi urinish.</p>${rs.filter(r => r.det).map(r => `<div style="margin:12px 0"><b>${esc(tName(r.tid))}</b> <span class="mut">· ${pct(r)}% · ${fmt(r.date)}</span>${sqHtml(r)}</div>`).join('') || `<p class="mut">Ma'lumot yo'q.</p>`}</div>
   <div class="card"><h2>${ic('file')} Tavsiyalar</h2>${rec.length ? `<ol class="rec">${rec.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="ok">Barcha ko'rsatkichlar yaxshi. Keyingi mavzuga o'tishi mumkin.</p>`}</div>
   ${traps.length ? `<div class="card"><h3>Tushgan tuzoqlar</h3><p class="mut">Noto'g'ri tanlangan variantlarning turi.</p>${traps.map(([k, n]) => `<div class="row"><span>${esc(k)}</span><b>${n} marta</b></div>`).join('')}</div>` : ''}`;
 }
@@ -730,12 +737,12 @@ function sTests() {
   if (!o.length) return `<div class="card"><h2>Mavzularim</h2><p class="mut">O'qituvchi hali mavzu qo'shmagan.</p></div>`;
   const u = unlockedIdx(S.user.id);
   return `<div class="card"><h2>Mavzularim</h2>
-  <p class="mut">Bajarilgan: ${u}/${o.length} mavzu. Keyingi mavzu ochilishi uchun joriy mavzuda 100% natija kerak. Ketma-ket 2 urinishda 100% bo'lmasa, mavzu 6 soatga bloklanadi.</p>
+  <p class="mut">Bajarilgan: ${u}/${o.length} mavzu. Keyingi mavzu ochilishi uchun joriy mavzuda ${PASS}% natija kerak. Ketma-ket 2 urinishda ${PASS}% ga yetmasa, mavzu 6 soatga bloklanadi.</p>
   <div class="bar"><i style="width:${Math.round(u / o.length * 100)}%"></i></div>
   ${o.map((t, i) => {
     const tried = myRes().some(r => r.tid === t.id);
     let st;
-    if (i < u) st = `<b class="ok">${ic('check')} 100%</b>`;
+    if (i < u) st = `<b class="ok">${ic('check')} ${best(S.user.id, t.id)}%</b>`;
     else if (i === u) st = blockUntil(S.user.id, t.id) ? blockMsg(t.id) : `${tried ? `<span class="mut">Eng yuqori: ${best(S.user.id, t.id)}%</span> ` : ''}<button class="btn gold" onclick="startTest('${t.id}')">${tried ? 'Qayta urinish' : 'Boshlash'}</button>`;
     else st = `<span class="mut">${ic('lock')} Yopiq</span>`;
     return `<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);${i > u ? 'opacity:.55' : ''}"><div><b>${esc(label(t))}</b><div class="mut">${live(t).length} ta savol</div></div><div>${st}</div></div>`;
@@ -836,12 +843,13 @@ function reviewHtml(t, r) {
   <div class="ok">To'g'ri javob: ${esc(ansText(q))}</div>${q.izoh ? `<div class="mut">Izoh: ${esc(q.izoh)}</div>` : ''}${NA(q.bet) ? `<div class="mut">Darslik: ${esc(NA(q.bet))}-bet</div>` : ''}</div>`).join('');
 }
 function outView() {
-  const t = db.tests.find(x => x.id === S.out.tid), r = S.out.r, p = pct(r);
+  const t = db.tests.find(x => x.id === S.out.tid), r = S.out.r, p = pct(r), ok = p >= PASS;
+  const msg = ok ? (p === 100 ? "Tabriklaymiz! Mavzu to'liq o'zlashtirildi." : "Tabriklaymiz! Keyingi mavzu ochildi.") : `Keyingi mavzu ochilishi uchun ${PASS}% natija kerak. Mavzuni takrorlab, qayta urinib ko'ring.`;
   return `<div class="wrap"><div class="card"><h2>${esc(label(t))}</h2>
-  ${p < 100
-    ? `<div class="big">${p}%</div><p>Keyingi mavzu ochilishi uchun 100% natija kerak. Mavzuni takrorlab, qayta urinib ko'ring.</p>
-       ${blockUntil(S.user.id, t.id) ? blockMsg(t.id) : `<button class="btn gold" onclick="startTest('${t.id}')">Qayta urinish</button>`}`
-    : `<div class="big ok">100%</div><p>Tabriklaymiz! Mavzu to'liq o'zlashtirildi.</p>${reviewHtml(t, r)}`}
+  <div class="big ${ok ? 'ok' : ''}">${p}%</div><p>${msg}</p>${p < 100 ? `<p class="mut">Ball: ${r.score}/${r.total}</p>` : ''}
+  ${sqHtml(r)}${r.det ? `<p class="mut">Yashil: to'g'ri, qizil: noto'g'ri.</p>` : ''}
+  ${ok ? '' : (blockUntil(S.user.id, t.id) ? blockMsg(t.id) : `<button class="btn gold" onclick="startTest('${t.id}')">Qayta urinish</button>`)}
+  ${p === 100 ? reviewHtml(t, r) : ''}
   <button class="btn ghost" onclick="S.out=null;S.tab='tests';render()">Mavzular ro'yxati</button></div>${recCard()}</div>`;
 }
 function sRes() {
@@ -849,7 +857,7 @@ function sRes() {
   if (!rs.length) return `<div class="card"><h2>Natijalarim</h2><p class="mut">Hali test topshirmagansiz. «Mavzularim» bo'limiga o'ting.</p></div>`;
   return `<div class="card"><h2>Natijalarim</h2><div class="tw"><table><tr><th>Mavzu</th><th>Natija</th><th>Sana</th><th></th></tr>
   ${rs.map(r => `<tr><td>${esc(tName(r.tid))}</td><td>${pct(r)}%</td><td>${fmt(r.date)}</td>
-  <td>${pct(r) === 100 ? `<button class="btn ghost" onclick="S.out={tid:'${r.tid}',r:db.results.find(x=>x.sid===S.user.id&&x.date===${r.date})};render()">Ko'rish</button>` : ''}</td></tr>`).join('')}</table></div></div>`;
+  <td>${`<button class="btn ghost" onclick="S.out={tid:'${r.tid}',r:db.results.find(x=>x.sid===S.user.id&&x.date===${r.date})};render()">Ko'rish</button>`}</td></tr>`).join('')}</table></div></div>`;
 }
 
 /* ===== Yangi: reyting, tahlil, chat ===== */
@@ -860,7 +868,7 @@ function ranking() {
   const o = ordered();
   return db.students.map(s => {
     const bs = o.filter(t => db.results.some(r => r.sid === s.id && r.tid === t.id)).map(t => best(s.id, t.id));
-    return { s, n: bs.length, done: bs.filter(v => v === 100).length, avg: bs.length ? Math.round(bs.reduce((a, b) => a + b, 0) / bs.length) : 0 };
+    return { s, n: bs.length, done: bs.filter(v => v >= PASS).length, avg: bs.length ? Math.round(bs.reduce((a, b) => a + b, 0) / bs.length) : 0 };
   }).filter(x => x.n).sort((a, b) => b.done - a.done || b.avg - a.avg || sname(a.s).localeCompare(sname(b.s)));
 }
 function ratingHtml(lim, me) {
@@ -871,8 +879,8 @@ function ratingHtml(lim, me) {
   const row = (x, i) => `<tr class="${x.s.id === me ? 'meR' : ''}"><td>${i + 1}</td><td>${esc(sname(x.s))}${x.s.id === me ? ' (siz)' : ''}</td><td>${esc(x.s.cls || '')}</td><td>${x.done}/${x.n}</td><td><b>${x.avg}%</b></td></tr>`;
   const mi = me ? rk.findIndex(x => x.s.id === me) : -1;
   const rows = rk.slice(3, lim).map((x, i) => row(x, i + 3)).join('') + (mi >= lim ? row(rk[mi], mi) : '');
-  return pod + (rows ? `<div class="tw"><table><tr><th>№</th><th>O'quvchi</th><th>Sinf</th><th>100% mavzu</th><th>O'rtacha</th></tr>${rows}</table></div>` : '') +
-    `<p class="mut">Tartib: avval 100% o'zlashtirilgan mavzular soni, so'ng o'rtacha natija bo'yicha.</p>`;
+  return pod + (rows ? `<div class="tw"><table><tr><th>№</th><th>O'quvchi</th><th>Sinf</th><th>O'tilgan mavzu</th><th>O'rtacha</th></tr>${rows}</table></div>` : '') +
+    `<p class="mut">Tartib: avval o'tilgan (${PASS}%+) mavzular soni, so'ng o'rtacha natija bo'yicha.</p>`;
 }
 const tRate = () => `<div class="card"><h2>Umumiy reyting</h2>${ratingHtml(999)}</div>`;
 const sRate = () => `<div class="card"><h2>Umumiy reyting</h2>${ratingHtml(999, S.user.id)}</div>`;
@@ -1074,7 +1082,7 @@ function recCard() {
 function blockUntil(sid, tid) {
   const rs = db.results.filter(r => r.sid === sid && r.tid === tid).sort((a, b) => a.date - b.date);
   let st = 0, until = 0;
-  rs.forEach(r => { if (pct(r) === 100) st = 0; else if (++st >= 2) { until = r.date + 216e5; st = 0; } });
+  rs.forEach(r => { if (pct(r) >= PASS) st = 0; else if (++st >= 2) { until = r.date + 216e5; st = 0; } });
   return until > Date.now() ? until : 0;
 }
 const leftTxt = ms => { const m = Math.max(1, Math.ceil((ms - Date.now()) / 6e4)), h = Math.floor(m / 60); return h ? `${h} soat ${m % 60} daqiqa` : `${m} daqiqa`; };
