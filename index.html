@@ -426,11 +426,15 @@ function parseTests(wb) {
       if (!Q.bb || !Q.blum || !T('ball')) { E("BB, Blum yoki Ball yo'q"); continue; }
       if (!BLUM.includes(Q.blum.toLowerCase())) { E("Blum darajasi ro'yxatda yo'q: " + Q.blum); continue; }
       if (!(Q.ball > 0)) { E("Ball musbat son bo'lsin"); continue; }
+      if (!Q.bet) { E("Darslik beti yo'q (tavsiyalar uchun kerak)"); continue; }
       if (tur === 'multiple' || tur === 'situational') {
         if (o.some(x => !x)) { E("4 ta variant to'liq emas"); continue; }
         const L = T('a').toUpperCase();
         if (L.length !== 1 || !'ABCD'.includes(L)) { E("To'g'ri javob A, B, C yoki D bo'lishi kerak"); continue; }
         Q.a = 'ABCD'.indexOf(L);
+        if (new Set(o.map(x => x.toLowerCase())).size < 4) { E("variantlar orasida bir xil javob bor"); continue; }
+        const ct = o[Q.a].toLowerCase();
+        if (Q.izoh && ct.length >= 6 && Q.izoh.toLowerCase().includes(ct)) { E("izoh to'g'ri javob matnini oshkor qilgan, qayta yozing"); continue; }
       } else if (tur === 'truefalse') {
         const v = T('a').toLowerCase();
         if (v !== 'true' && v !== 'false') { E('true yoki false yozing'); continue; }
@@ -742,7 +746,7 @@ function sTests() {
   ${o.map((t, i) => {
     const tried = myRes().some(r => r.tid === t.id);
     let st;
-    if (i < u) st = `<b class="ok">${ic('check')} ${best(S.user.id, t.id)}%</b>`;
+    if (i < u) st = `<b class="ok">${ic('check')} ${best(S.user.id, t.id)}%</b> <button class="btn ghost" onclick="startTest('${t.id}')">Takrorlash</button>`;
     else if (i === u) st = blockUntil(S.user.id, t.id) ? blockMsg(t.id) : `${tried ? `<span class="mut">Eng yuqori: ${best(S.user.id, t.id)}%</span> ` : ''}<button class="btn gold" onclick="startTest('${t.id}')">${tried ? 'Qayta urinish' : 'Boshlash'}</button>`;
     else st = `<span class="mut">${ic('lock')} Yopiq</span>`;
     return `<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);${i > u ? 'opacity:.55' : ''}"><div><b>${esc(label(t))}</b><div class="mut">${live(t).length} ta savol</div></div><div>${st}</div></div>`;
@@ -844,7 +848,7 @@ function reviewHtml(t, r) {
 }
 function outView() {
   const t = db.tests.find(x => x.id === S.out.tid), r = S.out.r, p = pct(r), ok = p >= PASS;
-  const msg = ok ? (p === 100 ? "Tabriklaymiz! Mavzu to'liq o'zlashtirildi." : "Tabriklaymiz! Keyingi mavzu ochildi.") : `Keyingi mavzu ochilishi uchun ${PASS}% natija kerak. Mavzuni takrorlab, qayta urinib ko'ring.`;
+  const msg = ok ? (p === 100 ? "Tabriklaymiz! Mavzu to'liq o'zlashtirildi." : "Tabriklaymiz! Keyingi mavzu ochildi.") : (best(S.user.id, t.id) >= PASS ? "Bu mavzu avval o'tilgan. Mustahkamlash uchun yana urinib ko'rishingiz mumkin." : `Keyingi mavzu ochilishi uchun ${PASS}% natija kerak. Mavzuni takrorlab, qayta urinib ko'ring.`);
   return `<div class="wrap"><div class="card"><h2>${esc(label(t))}</h2>
   <div class="big ${ok ? 'ok' : ''}">${p}%</div><p>${msg}</p>${p < 100 ? `<p class="mut">Ball: ${r.score}/${r.total}</p>` : ''}
   ${sqHtml(r)}${r.det ? `<p class="mut">Yashil: to'g'ri, qizil: noto'g'ri.</p>` : ''}
@@ -1070,7 +1074,7 @@ function recsOf(rs) {
     const head = `<b>${esc(label(t))}</b> (${tot} ta savoldan ${wr.length} tasida xato): ` + (pg.size
       ? `darslikning <b>${esc(pagesTxt(pg))}-${pg.size > 1 ? 'betlarini' : 'betini'}</b> qayta o'qing.`
       : "darslikdagi shu mavzuni qayta o'qing.");
-    const pts = wr.slice(0, 3).map(q => `<li>${NA(q.bet) ? `<b>${esc(NA(q.bet))}-bet:</b> ` : ''}«${esc(q.q.slice(0, 110))}${q.q.length > 110 ? '…' : ''}» savoliga e'tibor bering. ${q.izoh ? esc(q.izoh) : "To'g'ri javob: " + esc(ansText(q)) + '.'}</li>`).join('');
+    const pts = wr.slice(0, 3).map(q => `<li>${NA(q.bet) ? `<b>${esc(NA(q.bet))}-bet:</b> ` : ''}«${esc(q.q.slice(0, 110))}${q.q.length > 110 ? '…' : ''}» savoliga e'tibor bering. ${q.izoh ? esc(q.izoh) : ''}</li>`).join('');
     return `${head}<div class="mut" style="margin-top:4px">Xato qilingan joylar:</div><ul style="margin:4px 0 0 18px">${pts}</ul>`;
   });
 }
@@ -1081,8 +1085,8 @@ function recCard() {
 /* 2 marta ketma-ket 100% bo'lmasa: 6 soatga blok */
 function blockUntil(sid, tid) {
   const rs = db.results.filter(r => r.sid === sid && r.tid === tid).sort((a, b) => a.date - b.date);
-  let st = 0, until = 0;
-  rs.forEach(r => { if (pct(r) >= PASS) st = 0; else if (++st >= 2) { until = r.date + 216e5; st = 0; } });
+  let st = 0, until = 0, passed = false;
+  rs.forEach(r => { if (passed) return; if (pct(r) >= PASS) { passed = true; st = 0; } else if (++st >= 2) { until = r.date + 216e5; st = 0; } });
   return until > Date.now() ? until : 0;
 }
 const leftTxt = ms => { const m = Math.max(1, Math.ceil((ms - Date.now()) / 6e4)), h = Math.floor(m / 60); return h ? `${h} soat ${m % 60} daqiqa` : `${m} daqiqa`; };
