@@ -121,27 +121,6 @@ tr.meR td{background:rgba(201,150,43,.22)}
  .thr{max-height:55vh}
 }
 
-/* ===== Umumiy chat (Telegram uslubi) ===== */
-.gc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);max-width:720px;margin:0 auto}
-.gh{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}.gh span{font-size:13px;opacity:.7}
-.thr.gthr{height:60vh;max-height:none;margin:0;border-radius:0}
-.gd{text-align:center;margin:8px 0}.gd span{font-size:12px;padding:3px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.gr{display:flex;gap:8px;align-items:flex-start;margin-bottom:3px}.gr.first{margin-top:10px}.gr.mine{justify-content:flex-end}
-.gav{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
-.gb{max-width:80%;min-width:130px;padding:7px 11px;border-radius:14px;background:var(--card);border:1px solid var(--line);word-break:break-word}
-.gr.mine .gb{background:var(--navy);border-color:var(--navy);color:#fff}
-.gn{font-size:13px;font-weight:700}.gt{white-space:pre-wrap}.gb audio{max-width:100%}
-.gq{border-left:3px solid var(--gold);padding-left:8px;margin:3px 0;font-size:13px;opacity:.85}
-.gm{display:flex;justify-content:flex-end;gap:4px;align-items:center;font-size:11px;opacity:.7}
-.gm button{background:none;border:0;color:inherit;cursor:pointer;font-size:11px;padding:4px 6px}
-.gbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid var(--line);font-size:13px}
-.gbar div{border-left:3px solid var(--gold);padding-left:8px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.gbar button{background:none;border:0;color:inherit;cursor:pointer;min-width:36px;min-height:36px}
-.gin{display:flex;gap:6px;align-items:flex-end;padding:8px;border-top:1px solid var(--line)}
-.gin textarea{flex:1;min-width:0;border-radius:20px;resize:none;max-height:120px}
-.gbt{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.gbt.send{background:var(--gold);border-color:var(--gold);color:#1a1200}.gbt.rec{background:var(--red);color:#fff}
-
 /* ===== 2-versiya: ixcham dizayn ===== */
 h2{font-size:22px}h3{font-size:18px}
 .ht{font-size:clamp(30px,7vw,42px);letter-spacing:.5px;margin:0 0 6px}
@@ -170,19 +149,10 @@ h2{font-size:22px}h3{font-size:18px}
 .ill{width:min(300px,72vw)}
 @media(min-width:900px){.hg{grid-template-columns:1fr;max-width:520px}.ill{order:0;width:min(340px,100%)}.hx{text-align:center}.lg2{margin:18px auto 0}.hx .sub{margin:0 auto}}
 .hbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hbtn .btn{flex:1 1 160px}
-.ulogo{display:block;width:100%;height:100%;object-fit:contain}
-.lprev{width:140px;height:140px;border-radius:12px;background:#0a1b45;padding:8px}
-.cseg{max-width:720px;margin:0 auto 12px}
-.hb{margin:12px 0}.chart{width:100%;max-width:440px;display:block;margin:0 auto}
-.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.keys span{min-width:44px;text-align:center;padding:5px 6px;border-radius:8px;color:#fff;font-size:14px}.keys .y{background:var(--ok)}.keys .n{background:var(--red)}
-.ringbox{width:130px;text-align:center}.ring{width:100%}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
-
-/* ===== Parolni ko'rsatish / yashirish (ko'z tugmasi) ===== */
-.pw{position:relative;display:block}
-.pw input{padding-right:52px}
-.pw input::-ms-reveal{display:none}
-.eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--mut);cursor:pointer;border-radius:8px;padding:0}
-.eye:focus-visible{outline:3px solid var(--gold)}
+.sqs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sq{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;border:1px solid}
+.sg{background:#dcfce7;color:#166534;border-color:#86efac}
+.sr{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
 </style>
 </head>
 <body>
@@ -195,22 +165,76 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 /* ===== Ma'lumotlar qatlami =====
-   Hozir brauzer xotirasida (localStorage) saqlanadi.
-   Umumiy bazaga o'tish uchun faqat load() va save() ni almashtirish kifoya. */
+   Umumiy ma'lumotlar (o'qituvchi, o'quvchilar, testlar, natijalar) Supabase'da, server (/api/db) orqali saqlanadi.
+   Xabarlar, materiallar va aloqa sozlamalari hozircha shu qurilmada (localStorage) qoladi. */
 const KEY = 'huquq_platform_v1';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null } catch(e) { return null } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true } catch(e) { return false } };
-let db = load() || { teacher: null, students: [], tests: [], results: [] };
-/* Standart parol yo'q. Eski (ochiq matnli) parol topilsa, o'chiriladi va o'qituvchi yangisini o'zi yaratadi. */
-if (!db.teacher || db.teacher.pass !== undefined || !db.teacher.hash) db.teacher = null;
-db.msgs = db.msgs || [];
-db.mats = db.mats || [];
-db.cfg = db.cfg || { tg: '', email: '' };
-db.tests.forEach((t, i) => {
-  if (t.sinf == null) { t.sinf = 8; t.mavzu = i + 1; }
-  t.qs.forEach((q, k) => { if (!q.tur) { q.tur = 'multiple'; q.id = q.id || t.id + '-' + k; q.izoh = q.e || ''; q.ball = 1; q.bb = ''; q.blum = ''; } });
-});
-save();
+const loadLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch(e) { return {} } };
+const L0 = loadLocal();
+let db = { teacher: null, students: [], tests: [], results: [], msgs: [], mats: [], cfg: L0.cfg || { tg: '', email: '' } };
+let TOKEN = null;
+async function api(action, body) {
+  const r = await fetch('/api/db', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, token: TOKEN, ...body }) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(j.error || 'Server xatosi'); e.status = r.status; throw e; }
+  return j;
+}
+function applyData(d) {
+  db.teacher = d.teacher || (d.hasTeacher ? { id: '', pub: true } : null);
+  db.students = d.students || []; db.tests = d.tests || []; db.results = d.results || [];
+  db.tests.forEach((t, i) => {
+    if (t.sinf == null) { t.sinf = 8; t.mavzu = i + 1; }
+    t.qs.forEach((q, k) => { if (!q.tur) { q.tur = 'multiple'; q.id = q.id || t.id + '-' + k; q.izoh = q.e || ''; q.ball = 1; q.bb = ''; q.blum = ''; } });
+  });
+}
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify({ cfg: db.cfg })); } catch (e) { return false; }
+  pushShared(); return true;
+};
+let pushT = null;
+function pushShared() {
+  if (!(S.user && S.user.role === 'teacher') || !TOKEN) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(async () => {
+    try {
+      const r = await api('save', { data: { teacher: db.teacher, students: db.students, tests: db.tests, results: db.results } });
+      if (r.results) db.results = r.results;
+    } catch (e) {
+      alert(e.status === 401 ? "Seans muddati tugadi. Sahifani yangilab, qayta kiring. Oxirgi o'zgarishlar saqlanmadi." : "Serverga saqlab bo'lmadi: " + e.message);
+    }
+  }, 300);
+}
+const ATTC = {}; let SYNC_SIG = '', TICK = 0;
+async function syncNow() {
+  if (!TOKEN) return false;
+  try {
+    const r = await api('sync');
+    const sig = r.msgs.map(m => m.id + ':' + (m.read ? 1 : 0)).join(',') + '|' + r.mats.map(m => m.id).join(',');
+    if (sig === SYNC_SIG) return false;
+    SYNC_SIG = sig; db.msgs = r.msgs; db.mats = r.mats; return true;
+  } catch (e) { return false; }
+}
+async function loadAtt(id) {
+  try { const r = await api('getAtt', { id }); ATTC[id] = r.data; render(); }
+  catch (e) { alert("Faylni yuklab bo'lmadi: " + e.message); }
+}
+function markRead(sid) {
+  const by = S.user.role === 'teacher' ? 'student' : 'teacher';
+  const ms = db.msgs.filter(m => m.sid === sid && m.by === by && !m.read);
+  if (!ms.length) return;
+  ms.forEach(m => { m.read = true; });
+  api('markRead', { sid }).catch(() => {});
+}
+async function boot() {
+  $('app').innerHTML = '<div class="wrap"><p class="mut">Yuklanmoqda…</p></div>';
+  try { applyData(await api('pub')); }
+  catch (e) { $('app').innerHTML = `<div class="wrap"><div class="card"><h2>Server bilan aloqa yo'q</h2><p class="mut">${esc(e.message)}. Sahifani yangilab ko'ring.</p></div></div>`; return; }
+  render();
+  setInterval(async () => {
+    if (!TOKEN || !S.user || document.hidden) return;
+    if (S.tab !== 'chat' && ++TICK % 4) return;
+    if (await syncNow()) { const x = document.activeElement; if (!(x && /^(TEXTAREA|INPUT|SELECT)$/.test(x.tagName) && x.value)) render(); }
+  }, 6000);
+}
 
 /* ===== Parol xavfsizligi: parol ochiq saqlanmaydi (PBKDF2 + tasodifiy tuz) ===== */
 const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
@@ -247,48 +271,15 @@ const live = t => t.qs.filter(q => q.holat !== 'qoralama');
 const cmp = (a, b) => a.sinf - b.sinf || (a.bobNo || 0) - (b.bobNo || 0) || a.mavzu - b.mavzu;
 const ordered = () => db.tests.filter(t => live(t).length).sort(cmp);
 const pct = r => r.score >= r.total - 1e-9 ? 100 : Math.min(99, Math.round(r.score / r.total * 100));
-const PASS = 90;
 const best = (sid, tid) => Math.max(0, ...db.results.filter(r => r.sid === sid && r.tid === tid).map(pct));
+const PASS = 90;
+const sqHtml = r => (!r.det || !r.det.length) ? '' : `<div class="sqs">${r.det.map((d, i) => `<span class="sq ${d.ok ? 'sg' : 'sr'}" title="${i + 1}-savol">${i + 1}</span>`).join('')}</div>`;
 const unlockedIdx = sid => { const o = ordered(); let i = 0; while (i < o.length && best(sid, o[i].id) >= PASS) i++; return i; };
 
 
 
-/* ===== Natijalarni ixcham saqlash =====
-   Jurnalda oxirgi 15 ta natija. Yopilgan mavzular, reyting va blok buzilmasligi uchun
-   har o'quvchining har testdan oxirgi 2 ta va eng yaxshi urinishi ham qoladi. */
-const KEEP = 15;
-const recent = () => [...db.results].sort((a, b) => b.date - a.date).slice(0, KEEP);
-function prune() {
-  const keep = new Set(recent()), g = {};
-  db.results.forEach(r => (g[r.sid + '|' + r.tid] = g[r.sid + '|' + r.tid] || []).push(r));
-  Object.values(g).forEach(a => {
-    a.sort((x, y) => y.date - x.date).slice(0, 2).forEach(r => keep.add(r));
-    keep.add(a.reduce((m, r) => pct(r) > pct(m) ? r : m));
-  });
-  db.results = db.results.filter(r => keep.has(r));
-}
-const attNo = (sid, tid) => Math.max(0, ...db.results.filter(r => r.sid === sid && r.tid === tid).map(r => r.att || 1));
-const attTotal = () => [...new Set(db.results.map(r => r.sid + '|' + r.tid))].reduce((n, k) => n + attNo(...k.split('|')), 0);
-prune(); save();
-
 /* ===== Asosiy render ===== */
-/* Kirish-chiqish jurnali (login kodiga tegmaydi) */
-let SES = null;
-function track() {
-  const sid = S.user && S.user.role === 'student' ? S.user.id : null, now = Date.now();
-  db.sessions = db.sessions || [];
-  let cur = SES && db.sessions.find(x => x.id === SES);
-  if (cur && cur.sid !== sid) { cur.out = now; SES = null; cur = null; save(); }
-  if (!sid) return;
-  if (cur && now - cur.out < 18e5) { if (now - cur.out > 15000) { cur.out = now; save(); } return; }
-  SES = uid(); db.sessions = [...db.sessions, { id: SES, sid, in: now, out: now }].slice(-500); save();
-}
-function leave() { const c = SES && (db.sessions || []).find(x => x.id === SES); if (c) { c.out = Date.now(); save(); } }
-window.addEventListener('pagehide', leave);
-document.addEventListener('visibilitychange', () => document.hidden ? leave() : S.user && track());
-
 function render() {
-  track();
   const a = $('app');
   if (!S.user) return a.innerHTML = home();
   a.innerHTML = S.user.role === 'teacher' ? teacherView() : studentView();
@@ -320,15 +311,17 @@ async function setupTeacher() {
   if (p1.length < 8) return err("Parol kamida 8 belgidan iborat bo'lsin.");
   if (p1 === id || /^(12345678|123456789|1234567890|password|qwertyui|11111111)$/i.test(p1)) return err("Parol juda oddiy. Boshqasini tanlang.");
   if (p1 !== p2) return err("Parollar mos kelmadi.");
-  try { db.teacher = await makeCred(id, p1); } catch (e) { return err("Bu qurilmada xavfsiz saqlash ishlamadi. Ilovani Telegram yoki https manzil orqali oching."); }
-  save(); S.user = { role: 'teacher', id }; S.tab = 'add'; S.note = ''; render();
+  let d;
+  try { const cred = await makeCred(id, p1); d = await api('setup', { id, cred }); }
+  catch (e) { return err(e.status ? e.message : "Bu qurilmada xavfsiz saqlash ishlamadi. Ilovani Telegram yoki https manzil orqali oching."); }
+  TOKEN = d.token; applyData(d.data); SYNC_SIG = ''; await syncNow(); S.user = { role: 'teacher', id }; S.tab = 'add'; S.note = ''; render();
 }
 function home() {
   if (!db.teacher) return setupView();
   ROLE = 'student';
   return `
   <section class="hh"><div class="hg">
-    <div class="ill">${logoHtml()}</div>
+    <div class="ill">${ILL}</div>
     <div class="hx">
       <h1 class="ht">Huquqshunoslik</h1>
       <p class="sub">Olimpiadaga tayyorgarlik platformasi</p>
@@ -351,17 +344,15 @@ async function login() {
   const role = ROLE, id = $('lid').value.trim(), pw = $('lpw').value, m = $('lmsg');
   const wait = lockLeft();
   if (wait) { m.hidden = false; m.textContent = `Juda ko'p xato urinish. ${Math.ceil(wait / 1000)} soniyadan so'ng qayta urinib ko'ring.`; return; }
-  let ok = false;
-  try {
-    if (role === 'teacher') ok = await checkTeacher(id, pw);
-    else ok = !!db.students.find(x => x.id === id && x.pass === pw);
-  } catch (e) { m.hidden = false; m.textContent = "Bu qurilmada xavfsiz kirish ishlamadi. Ilovani Telegram yoki https manzil orqali oching."; return; }
-  if (!ok) { lockFail(); m.hidden = false; m.textContent = "ID yoki parol noto'g'ri. Qayta tekshiring."; return; }
-  lockClear();
+  m.hidden = false; m.textContent = 'Tekshirilmoqda…';
+  let d;
+  try { d = await api('login', { role, id, pw }); }
+  catch (e) { if (e.status === 401) lockFail(); m.hidden = false; m.textContent = e.message; return; }
+  lockClear(); TOKEN = d.token; applyData(d.data); SYNC_SIG = ''; await syncNow();
   S.user = { role, id }; S.tab = role === 'teacher' ? 'add' : 'tests'; S.take = null; S.note = '';
   render();
 }
-function logout() { leave(); SES = null; S.att = null; S.draft = ''; S.reply = null; S.user = null; S.pending = null; render(); }
+function logout() { S.user = null; S.pending = null; TOKEN = null; db.msgs = []; db.mats = []; SYNC_SIG = ''; render(); }
 
 /* ===== Excel yordamchilari ===== */
 function download(rows, name, sheet) {
@@ -383,24 +374,17 @@ function tplTest() {
 const tplStud = () => download([['Ism', 'Familiya', 'Sinf', 'ID (ixtiyoriy)', 'Parol (ixtiyoriy)'], ['Vali', 'Aliyev', '9-A', '', '']], 'oquvchilar_shablon.xlsx', 'Oquvchilar');
 
 /* ===== O'QITUVCHI ===== */
-const TT = [['add', 'Test yuklash'], ['bank', 'Test banki'], ['stud', "O'quvchilar"], ['res', 'Natijalar'], ['an', 'Tahlil'], ['rate', 'Reyting'], ['mat', 'Materiallar'], ['gchat', 'Umumiy chat'], ['chat', 'Chat'], ['prof', 'Profil']];
+const TT = [['add', 'Test yuklash'], ['bank', 'Test banki'], ['stud', "O'quvchilar"], ['res', 'Natijalar'], ['an', 'Tahlil'], ['rate', 'Reyting'], ['mat', 'Materiallar'], ['chat', 'Chat'], ['prof', 'Profil']];
 function tabs(list) {
-  return `<div class="tabs">${list.filter(([k]) => k !== 'gchat').map(([k, n]) => `<button class="${S.tab === k || (k === 'chat' && S.tab === 'gchat') ? 'on' : ''}" onclick="S.tab='${k === 'chat' ? (S.chatSub || 'gchat') : k}';S.note='';S.att=null;S.draft='';S.reply=null;render()">${ic(TI[k])}<span>${n}</span>${k === 'chat' ? chatBadge() : ''}</button>`).join('')}
+  return `<div class="tabs">${list.map(([k, n]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="S.tab='${k}';S.note='';render()">${ic(TI[k])}<span>${n}</span>${k === 'chat' ? unread() : ''}</button>`).join('')}
   <button onclick="logout()" style="margin-left:auto">${ic('logout')}<span>Chiqish</span></button></div>`;
-}
-const chatBadge = () => { const me = gMe(), n = unreadN() + db.gmsgs.filter(m => m.from !== me && m.ts > (db.gread[me] || 0)).length; return n ? ` <b class="bdg">${n}</b>` : ''; };
-function chatSeg() {
-  if (S.tab !== 'chat' && S.tab !== 'gchat') return '';
-  S.chatSub = S.tab;
-  const B = (k, n, badge) => `<button class="${S.tab === k ? 'on' : ''}" onclick="S.tab='${k}';S.note='';S.att=null;S.draft='';S.reply=null;render()">${n}${badge}</button>`;
-  return `<div class="seg cseg">${B('gchat', 'Umumiy', gUnread())}${B('chat', S.user.role === 'teacher' ? 'Shaxsiy' : 'Ustoz bilan', unread())}</div>`;
 }
 const note = () => S.note ? `<div class="msg">${esc(S.note)}</div>` : '';
 
 function teacherView() {
-  const p = { add: tAdd, bank: tBank, stud: tStud, res: tRes, an: tAn, rate: tRate, mat: tMat, gchat: gChat, chat: tChat, prof: () => tProf() + tLogo() + tContact() }[S.tab];
-  const b = p(), seg = chatSeg();
-  return tabs(TT) + `<div class="wrap">${seg}${b}</div>`;
+  const p = { add: tAdd, bank: tBank, stud: tStud, res: tRes, an: tAn, rate: tRate, mat: tMat, chat: tChat, prof: () => tProf() + tContact() }[S.tab];
+  const b = p();
+  return tabs(TT) + `<div class="wrap">${b}</div>`;
 }
 
 /* -- Test yuklash (Excel import shabloni) -- */
@@ -442,11 +426,15 @@ function parseTests(wb) {
       if (!Q.bb || !Q.blum || !T('ball')) { E("BB, Blum yoki Ball yo'q"); continue; }
       if (!BLUM.includes(Q.blum.toLowerCase())) { E("Blum darajasi ro'yxatda yo'q: " + Q.blum); continue; }
       if (!(Q.ball > 0)) { E("Ball musbat son bo'lsin"); continue; }
+      if (!Q.bet) { E("Darslik beti yo'q (tavsiyalar uchun kerak)"); continue; }
       if (tur === 'multiple' || tur === 'situational') {
         if (o.some(x => !x)) { E("4 ta variant to'liq emas"); continue; }
         const L = T('a').toUpperCase();
         if (L.length !== 1 || !'ABCD'.includes(L)) { E("To'g'ri javob A, B, C yoki D bo'lishi kerak"); continue; }
         Q.a = 'ABCD'.indexOf(L);
+        if (new Set(o.map(x => x.toLowerCase())).size < 4) { E("variantlar orasida bir xil javob bor"); continue; }
+        const ct = o[Q.a].toLowerCase();
+        if (Q.izoh && ct.length >= 6 && Q.izoh.toLowerCase().includes(ct)) { E("izoh to'g'ri javob matnini oshkor qilgan, qayta yozing"); continue; }
       } else if (tur === 'truefalse') {
         const v = T('a').toLowerCase();
         if (v !== 'true' && v !== 'false') { E('true yoki false yozing'); continue; }
@@ -589,16 +577,16 @@ function delStud(id) {
 /* -- Natijalar -- */
 function tRes() {
   if (!db.results.length) return `<div class="card"><h2>Test natijalari</h2><p class="mut">Hali natija yo'q.</p></div>`;
-  return `<div class="card"><div class="row"><h2>Oxirgi ${KEEP} ta natija</h2><div><button class="btn ghost" onclick="expRes()">Jadvalni yuklash</button><button class="btn ghost" onclick="expDet()">Javoblar (shablon formati)</button></div></div>
+  return `<div class="card"><div class="row"><h2>Test natijalari</h2><div><button class="btn ghost" onclick="expRes()">Jadvalni yuklash</button><button class="btn ghost" onclick="expDet()">Javoblar (shablon formati)</button></div></div>
   <div class="tw"><table><tr><th>O'quvchi</th><th>Mavzu</th><th>Natija</th><th>Ball</th><th>Urinish</th><th>Sana</th></tr>
-  ${recent().map(r => `<tr><td>${esc(stName(r.sid))}</td><td>${esc(tName(r.tid))}</td><td>${pct(r)}%</td><td>${r.score}/${r.total}</td><td>${r.att || 1}</td><td>${fmt(r.date)}</td></tr>`).join('')}</table></div></div>`;
+  ${db.results.map(r => `<tr><td>${esc(stName(r.sid))}</td><td>${esc(tName(r.tid))}</td><td>${pct(r)}%</td><td>${r.score}/${r.total}</td><td>${r.att || 1}</td><td>${fmt(r.date)}</td></tr>`).join('')}</table></div></div>`;
 }
 function expRes() {
-  download([["O'quvchi", 'Mavzu', 'Ball', 'Jami', 'Foiz', 'Urinish', 'Sana'], ...recent().map(r => [stName(r.sid), tName(r.tid), r.score, r.total, pct(r) + '%', r.att || 1, fdt(r.date)])], 'natijalar.xlsx', 'Natijalar');
+  download([["O'quvchi", 'Mavzu', 'Ball', 'Jami', 'Foiz', 'Urinish', 'Sana'], ...db.results.map(r => [stName(r.sid), tName(r.tid), r.score, r.total, pct(r) + '%', r.att || 1, fdt(r.date)])], 'natijalar.xlsx', 'Natijalar');
 }
 function expDet() {
   download([['oquvchi_id', 'savol_id', 'tanlangan', 'togri', 'vaqt_soniya', 'sana', 'urinish', 'test_id'],
-    ...recent().flatMap(r => (r.det || []).map(d => [r.sid, d.q, d.sel, d.ok ? 1 : 0, d.t || 0, fdt(r.date), r.att || 1, r.tid]))], 'natija_javoblar.xlsx', 'Natija');
+    ...db.results.flatMap(r => (r.det || []).map(d => [r.sid, d.q, d.sel, d.ok ? 1 : 0, d.t || 0, fdt(r.date), r.att || 1, r.tid]))], 'natija_javoblar.xlsx', 'Natija');
 }
 
 /* -- Tahlil -- */
@@ -671,96 +659,49 @@ const ADV = {
   'Baholash': "qaror va dalillarni asoslab baholash mashqlarini bajaring.",
   'Sintez': "reja, xulosa yoki mini-loyiha tuzib, fikringizni dalillar bilan yozing."
 };
-/* ===== Tahlil: yordamchi diagrammalar ===== */
-const COLS = ['#b42318', '#c9962b', '#0f766e', '#2563eb', '#7c3aed', '#db2777', '#64748b'];
-const stat = (n, v) => `<div class="card"><div class="mut">${n}</div><div class="big2">${v}</div></div>`;
-const hbar = (name, val, max, text, col) => `<div class="hb"><div class="row"><span>${esc(name)}</span><b>${text}</b></div><div class="bar"><i style="width:${max ? Math.round(val / max * 100) : 0}%;background:${col || 'var(--teal)'}"></i></div></div>`;
-function radar(vals) {
-  const pt = (i, r) => { const a = Math.PI * 2 * i / vals.length - Math.PI / 2; return [(180 + r * Math.cos(a)).toFixed(1), (150 + r * Math.sin(a)).toFixed(1)]; };
-  const poly = f => vals.map((v, i) => pt(i, f(v)).join(',')).join(' ');
-  return `<svg viewBox="0 0 360 300" class="chart" role="img" aria-label="Blum taksonomiyasi radar diagrammasi">
-  ${[25, 50, 75, 100].map(k => `<polygon points="${poly(() => k)}" fill="none" stroke="var(--line)"/>`).join('')}
-  ${vals.map((v, i) => { const [x, y] = pt(i, 100), [tx, ty] = pt(i, 124); return `<line x1="180" y1="150" x2="${x}" y2="${y}" stroke="var(--line)"/><text x="${tx}" y="${ty}" text-anchor="middle" font-size="12" fill="currentColor">${v.n}<tspan x="${tx}" dy="13">${v.p === null ? '—' : v.p + '%'}</tspan></text>`; }).join('')}
-  <polygon points="${poly(v => v.p || 0)}" fill="rgba(15,118,110,.3)" stroke="var(--teal)" stroke-width="2"/></svg>`;
-}
-function pareto(data) {
-  const tot = data.reduce((a, d) => a + d.v, 0), max = data[0].v, W = Math.max(360, data.length * 52 + 70), step = (W - 70) / data.length;
-  let sum = 0; const pts = [];
-  const bars = data.map((d, i) => {
-    sum += d.v; const x = 35 + i * step, h = d.v / max * 160;
-    pts.push([x + step / 2, 190 - sum / tot * 160]);
-    const w = Math.min(step - 12, 48);
-    return `<rect x="${x + (step - w) / 2}" y="${190 - h}" width="${w}" height="${h}" fill="var(--teal)"/><text x="${x + step / 2}" y="${184 - h}" text-anchor="middle" font-size="11" fill="currentColor">${d.v}</text><text transform="translate(${x + step / 2},202) rotate(35)" font-size="11" fill="currentColor">${esc(d.n.slice(0, 14))}</text>`;
-  }).join('');
-  return `<div class="tw"><svg viewBox="0 0 ${W} 270" style="width:100%;min-width:${W}px;max-height:340px" role="img" aria-label="Kirishlar bo'yicha Pareto diagrammasi">
-  <line x1="35" y1="190" x2="${W - 35}" y2="190" stroke="var(--line)"/><text x="4" y="34" font-size="11" fill="currentColor">${max}</text><text x="${W - 30}" y="34" font-size="11" fill="#c9962b">100%</text>
-  ${bars}<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#c9962b" stroke-width="2.5"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c9962b"/>`).join('')}</svg></div>`;
-}
-function ring(parts) {
-  const tot = parts.reduce((a, p) => a + p[1], 0), C = 2 * Math.PI * 40; let off = 0;
-  return `<svg viewBox="0 0 100 100" class="ring" role="img" aria-label="Tuzoqlar ulushi">${parts.map(([, n], i) => { const len = n / tot * C, s = `<circle cx="50" cy="50" r="40" fill="none" stroke="${COLS[i % COLS.length]}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`; off += len; return s; }).join('')}<text x="50" y="56" text-anchor="middle" font-size="18" font-weight="bold" fill="currentColor">${tot}</text></svg>`;
-}
-/* Javob kaliti: savol raqami testdagi tartib bo'yicha */
-const qNo = (t, id, i) => { const k = live(t).findIndex(q => q.id === id); return (k < 0 ? i : k) + 1; };
-
-/* ===== Tahlil: o'quvchi bo'yicha ===== */
 function anStud() {
   if (!db.students.length) return `<div class="card"><p class="mut">O'quvchilar ro'yxati bo'sh.</p></div>`;
   const sid = S.aStud && db.students.some(x => x.id === S.aStud) ? S.aStud : (db.students.find(x => db.results.some(r => r.sid === x.id)) || db.students[0]).id;
   const sel = `<label for="as">O'quvchi</label><select id="as" onchange="S.aStud=this.value;render()">${db.students.map(x => `<option value="${esc(x.id)}" ${x.id === sid ? 'selected' : ''}>${esc(sname(x))} (${esc(x.id)})</option>`).join('')}</select>`;
-  const rs = lastRes(sid).filter(r => db.tests.some(t => t.id === r.tid)).sort((a, b) => cmp(db.tests.find(t => t.id === a.tid), db.tests.find(t => t.id === b.tid)));
+  const rs = lastRes(sid);
   if (!rs.length) return `<div class="card">${sel}<p class="mut">Bu o'quvchi hali test topshirmagan.</p></div>`;
-  const keys = rs.map(r => { const t = db.tests.find(x => x.id === r.tid), d = (r.det || []).map((x, i) => ({ n: qNo(t, x.q, i), ok: x.ok })).sort((a, b) => a.n - b.n);
-    return `<div class="hb"><div class="row"><b>${esc(label(t))}</b><span class="mut">${d.filter(x => x.ok).length} to'g'ri · ${d.filter(x => !x.ok).length} xato</span></div><div class="keys">${d.map(x => `<span class="${x.ok ? 'y' : 'n'}" title="${x.n}-savol: ${x.ok ? "to'g'ri" : 'xato'}">${x.n}${x.ok ? '✓' : '✗'}</span>`).join('')}</div></div>`; }).join('');
-  const rec = recsOf(rs), avg = Math.round(rs.reduce((a, r) => a + pct(r), 0) / rs.length);
-  const traps = Object.entries(agg(rs).trap).sort((a, b) => b[1] - a[1]);
-  return `<div class="card">${sel}</div>
-  <div class="card"><h2>${ic('check')} Javoblar kaliti</h2><p class="mut">Har bir testning oxirgi urinishi. Yashil: to'g'ri, qizil: xato.</p>${keys}</div>
-  <div class="card"><h2>${ic('edit')} Diqqat talab qiladigan jihatlar</h2>${rec.length ? `<ol class="rec">${rec.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="ok">Zaif joy aniqlanmadi.</p>`}</div>
-  <div class="card"><h2>${ic('chart')} Tushgan tuzoqlar va o'rtacha daraja</h2><div class="sumr"><div class="ringbox">${donut(avg)}<div class="mut">O'rtacha daraja</div></div>
-  ${traps.length ? `<div class="ringbox">${ring(traps)}<div class="mut">Tuzoqlar soni</div></div><div style="flex:1 1 180px">${traps.map(([k, n], i) => `<div class="row"><span><i class="dot" style="background:${COLS[i % COLS.length]}"></i>${esc(k)}</span><b>${n} marta</b></div>`).join('')}</div>` : `<p class="mut">Tuzoqqa tushmagan.</p>`}</div></div>`;
+  const A = agg(rs), B = agg2(rs), P = o => Math.round(o.c / o.n * 100);
+  const avg = Math.round(rs.reduce((a, r) => a + pct(r), 0) / rs.length), done = rs.filter(r => pct(r) >= PASS).length;
+  const bobs = Object.values(B.bob).sort((a, b) => a.ord - b.ord), mavs = Object.values(B.mav).sort((a, b) => cmp(a.t, b.t));
+  const bbs = Object.values(B.bb).map(o => Object.assign(o, { p: P(o) }));
+  const str = bbs.filter(o => o.p >= 80).sort((a, b) => b.p - a.p), weak = bbs.filter(o => o.p < 60).sort((a, b) => a.p - b.p);
+  const bl = BLUMN.map((nm, i) => ({ nm, o: B.blum[i] }));
+  const weakBl = bl.filter(x => x.o && P(x.o) < 60), strBl = bl.filter(x => x.o && P(x.o) >= 80);
+  const bbRow = (o, wrong) => { const pg = wrong && o.wb.size ? o.wb : o.ab, k = lvl(o.p)[1]; return `<div style="margin:10px 0"><div class="row"><b>${o.t.mavzu}-mavzu · ${esc(o.bb)}</b><b class="${k}">${o.p}%</b></div><div class="mut">${esc(o.t.title || '')}${pg.size ? ' · darslik: ' + esc(pagesTxt(pg)) + '-bet' : ''}</div><div class="bar"><i class="${k}" style="width:${o.p}%"></i></div></div>`; };
+  const rec = recsOf(rs);
+  const traps = Object.entries(A.trap).sort((a, b) => b[1] - a[1]);
+  return `<div class="card">${sel}
+  <div class="sumr"><div class="dsv big3">${donut(avg)}</div><div><h3>Umumiy daraja: ${daraja(avg)}</h3><p class="mut">Topshirilgan mavzu: ${rs.length} · o'tilgan (${PASS}%+): ${done}<br>Eng so'nggi urinishlar asosida. Kuchli: 80% va undan yuqori, o'rta: 60–79%, zaif: 60% dan past.</p></div></div></div>
+  <div class="card"><h2>${ic('book')} Bob bo'yicha o'zlashtirish</h2><div class="dg">${bobs.map(o => dcard(o.name, `${o.c}/${o.n} savol`, P(o))).join('')}</div></div>
+  <div class="card"><h2>${ic('layers')} Mavzu bo'yicha o'zlashtirish</h2><div class="dg">${mavs.map(o => dcard(o.name, `${o.c}/${o.n} savol`, P(o))).join('')}</div></div>
+  <div class="card"><h2>${ic('chart')} Blum taksonomiyasi</h2><div class="dg">${bl.map(x => x.o ? dcard(x.nm, `${x.o.c}/${x.o.n} savol`, P(x.o)) : `<div class="dc"><div class="dn">${x.nm}</div><div class="mut">Savol yo'q</div></div>`).join('')}</div>
+  <p><b class="ok">Yutuqlari:</b> ${strBl.length ? strBl.map(x => x.nm + ' (' + P(x.o) + '%)').join(', ') : "aniq kuchli daraja yo'q"}</p>
+  <p><b class="bad">Kamchiliklari:</b> ${weakBl.length ? weakBl.map(x => x.nm + ' (' + P(x.o) + '%)').join(', ') : "aniq zaif daraja aniqlanmadi"}</p></div>
+  <div class="g2"><div class="card"><h2 class="ok">${ic('check')} Yutuqlar</h2><p class="mut">Bilim birliklari, 80% va undan yuqori.</p>${str.length ? str.map(o => bbRow(o, false)).join('') : `<p class="mut">Hozircha yo'q.</p>`}</div>
+  <div class="card"><h2 class="bad">${ic('edit')} Kamchiliklar</h2><p class="mut">Bilim birliklari, 60% dan past. Darslik betlari xato qilingan savollar bo'yicha.</p>${weak.length ? weak.map(o => bbRow(o, true)).join('') : `<p class="mut">Aniq kamchilik aniqlanmadi.</p>`}</div></div>
+  <div class="card"><h2>Savollar bo'yicha natija</h2><p class="mut">Yashil: to'g'ri, qizil: noto'g'ri. Eng so'nggi urinish.</p>${rs.filter(r => r.det).map(r => `<div style="margin:12px 0"><b>${esc(tName(r.tid))}</b> <span class="mut">· ${pct(r)}% · ${fmt(r.date)}</span>${sqHtml(r)}</div>`).join('') || `<p class="mut">Ma'lumot yo'q.</p>`}</div>
+  <div class="card"><h2>${ic('file')} Tavsiyalar</h2>${rec.length ? `<ol class="rec">${rec.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="ok">Barcha ko'rsatkichlar yaxshi. Keyingi mavzuga o'tishi mumkin.</p>`}</div>
+  ${traps.length ? `<div class="card"><h3>Tushgan tuzoqlar</h3><p class="mut">Noto'g'ri tanlangan variantlarning turi.</p>${traps.map(([k, n]) => `<div class="row"><span>${esc(k)}</span><b>${n} marta</b></div>`).join('')}</div>` : ''}`;
 }
-
-/* ===== Tahlil: test bo'yicha (eng qiyin savollar reytingi) ===== */
 function anTest() {
-  const qs = {};
-  db.students.forEach(s => lastRes(s.id).forEach(r => {
-    const t = db.tests.find(x => x.id === r.tid); if (!t || !r.det) return;
-    r.det.forEach((d, i) => { const q = t.qs.find(x => x.id === d.q); if (!q) return;
-      const o = qs[t.id + '|' + d.q] = qs[t.id + '|' + d.q] || { t, q, no: qNo(t, d.q, i), n: 0, bad: 0, empty: 0 };
-      o.n++; if (!d.ok) o.bad++; if (!d.sel) o.empty++; });
-  }));
-  const list = Object.values(qs).filter(o => o.bad).sort((a, b) => b.bad / b.n - a.bad / a.n || b.bad - a.bad).slice(0, 30);
-  return `<div class="card"><h2>${ic('trophy')} Eng qiyin savollar reytingi</h2>${list.length ? list.map((o, i) => `<div class="hb">${hbar(`${i + 1}. ${label(o.t)} — ${o.no}-savol`, o.bad, o.n, `${Math.round(o.bad / o.n * 100)}% xato`, 'var(--red)')}<div class="mut">${esc(o.q.q)}<br>${o.n} o'quvchidan ${o.bad} tasi yecha olmadi${o.empty ? ` (${o.empty} tasi javobsiz)` : ''}</div></div>`).join('') : `<p class="mut">Hali xato qilingan savol yo'q.</p>`}</div>`;
+  const o = ordered();
+  if (!o.length) return `<div class="card"><p class="mut">Tahlil uchun test kerak.</p></div>`;
+  const t = o.find(x => x.id === S.aTest) || o[0], rs = db.results.filter(r => r.tid === t.id), L = live(t);
+  const okQ = (r, q, i) => { if (r.det) { const d = r.det.find(x => x.q === q.id); return d ? d.ok : null; } return r.ans ? r.ans[i] === q.a : null; };
+  const per = L.map((q, i) => { const v = rs.map(r => okQ(r, q, i)).filter(x => x !== null); return v.length ? Math.round(v.filter(Boolean).length / v.length * 100) : 0; });
+  const A = agg([...new Set(rs.map(r => r.sid))].flatMap(sid => lastRes(sid).filter(r => r.tid === t.id)));
+  const avg = rs.length ? Math.round(rs.reduce((a, r) => a + pct(r), 0) / rs.length) : 0;
+  return `<div class="card"><label for="at">Testni tanlang</label>
+  <select id="at" onchange="S.aTest=this.value;render()">${o.map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${esc(label(x))}</option>`).join('')}</select>
+  <p>Urinishlar: <b>${rs.length}</b> · O'rtacha natija: <b>${avg}%</b></p>
+  ${rs.length ? L.map((q, i) => `<div style="margin:12px 0"><div class="mut">${i + 1}. ${esc(q.q)}</div><div class="row"><div class="bar" style="flex:1"><i class="${lvl(per[i])[1]}" style="width:${per[i]}%"></i></div><b>${per[i]}%</b></div></div>`).join('') : `<p class="mut">Hali hech kim topshirmagan.</p>`}</div>
+  ${rs.length ? `<div class="card"><h3>Bilim birliklari bo'yicha (sinf)</h3>${rowsHtml(A.bb)}</div><div class="card"><h3>Blum darajalari bo'yicha (sinf)</h3>${rowsHtml(A.blum, BLUMN)}</div>` : ''}`;
 }
-
-/* -- Bosh sahifa logotipi -- */
-const okLogo = v => typeof v === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v);
-const logoHtml = () => okLogo(db.cfg.logo) ? `<img class="ulogo" src="${db.cfg.logo}" alt="Platforma logotipi">` : ILL;
-function tLogo() {
-  return `<div class="card"><h2>${ic('upload')} Bosh sahifa logotipi</h2>
-  <div class="lprev">${logoHtml()}</div>
-  <label for="logof">Yangi rasm (PNG, JPG, SVG yoki WEBP; 5 MB gacha)</label><input id="logof" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="pickLogo(this.files[0])">
-  ${okLogo(db.cfg.logo) ? `<button class="btn ghost" onclick="resetLogo()">Asl logotipni qaytarish</button>` : ''}
-  ${S.lmsg ? `<div class="msg">${esc(S.lmsg)}</div>` : ''}</div>`;
-}
-function pickLogo(f) {
-  if (!f) return;
-  const fail = t => { S.lmsg = t; render(); };
-  if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(f.type) || f.size > 5e6) return fail("5 MB gacha rasm faylini tanlang.");
-  const url = URL.createObjectURL(f), im = new Image();
-  im.onerror = () => { URL.revokeObjectURL(url); fail("Rasmni o'qib bo'lmadi."); };
-  im.onload = () => {
-    const w = im.naturalWidth || 512, h = im.naturalHeight || 512, k = Math.min(1, 512 / Math.max(w, h)), c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-    const old = db.cfg.logo; db.cfg.logo = c.toDataURL('image/png');
-    if (!save()) { db.cfg.logo = old; return fail("Xotira to'ldi. Kichikroq rasm tanlang."); }
-    fail("Logotip saqlandi.");
-  };
-  im.src = url;
-}
-function resetLogo() { delete db.cfg.logo; save(); S.lmsg = 'Asl logotip qaytarildi.'; render(); }
 
 /* -- Profil -- */
 function tProf() {
@@ -786,27 +727,26 @@ async function saveProf() {
 }
 
 /* ===== O'QUVCHI ===== */
-const ST = [['tests', 'Mavzularim'], ['mine', 'Natijalarim'], ['rec', 'Tavsiyalar'], ['rate', 'Reyting'], ['mat', 'Materiallar'], ['gchat', 'Umumiy chat'], ['chat', 'Chat']];
+const ST = [['tests', 'Mavzularim'], ['mine', 'Natijalarim'], ['rec', 'Tavsiyalar'], ['rate', 'Reyting'], ['mat', 'Materiallar'], ['chat', 'Ustoz bilan chat']];
 const myRes = () => db.results.filter(r => r.sid === S.user.id);
 function studentView() {
   if (S.take) return takeView();
   if (S.out) return outView();
   const me = db.students.find(s => s.id === S.user.id);
-  const body = { tests: sTests, mine: sRes, rec: recCard, rate: sRate, mat: sMat, gchat: gChat, chat: sChat }[S.tab]();
-  const seg = chatSeg();
-  return tabs(ST) + `<div class="wrap"><p class="mut">${esc(me ? sname(me) : '')}${me && me.cls ? ' · ' + esc(me.cls) : ''}</p>${seg}${body}</div>`;
+  const body = { tests: sTests, mine: sRes, rec: recCard, rate: sRate, mat: sMat, chat: sChat }[S.tab]();
+  return tabs(ST) + `<div class="wrap"><p class="mut">${esc(me ? sname(me) : '')}${me && me.cls ? ' · ' + esc(me.cls) : ''}</p>${body}</div>`;
 }
 function sTests() {
   const o = ordered();
   if (!o.length) return `<div class="card"><h2>Mavzularim</h2><p class="mut">O'qituvchi hali mavzu qo'shmagan.</p></div>`;
   const u = unlockedIdx(S.user.id);
   return `<div class="card"><h2>Mavzularim</h2>
-  <p class="mut">Bajarilgan: ${u}/${o.length} mavzu. Keyingi mavzu ochilishi uchun joriy mavzuda kamida 90% natija kerak. Ketma-ket 2 urinishda 90% dan past bo'lsa, mavzu 24 soatga bloklanadi.</p>
+  <p class="mut">Bajarilgan: ${u}/${o.length} mavzu. Keyingi mavzu ochilishi uchun joriy mavzuda ${PASS}% natija kerak. Ketma-ket 2 urinishda ${PASS}% ga yetmasa, mavzu 6 soatga bloklanadi.</p>
   <div class="bar"><i style="width:${Math.round(u / o.length * 100)}%"></i></div>
   ${o.map((t, i) => {
     const tried = myRes().some(r => r.tid === t.id);
     let st;
-    if (i < u) st = `<b class="ok">${ic('check')} ${best(S.user.id, t.id)}%</b>`;
+    if (i < u) st = `<b class="ok">${ic('check')} ${best(S.user.id, t.id)}%</b> <button class="btn ghost" onclick="startTest('${t.id}')">Takrorlash</button>`;
     else if (i === u) st = blockUntil(S.user.id, t.id) ? blockMsg(t.id) : `${tried ? `<span class="mut">Eng yuqori: ${best(S.user.id, t.id)}%</span> ` : ''}<button class="btn gold" onclick="startTest('${t.id}')">${tried ? 'Qayta urinish' : 'Boshlash'}</button>`;
     else st = `<span class="mut">${ic('lock')} Yopiq</span>`;
     return `<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);${i > u ? 'opacity:.55' : ''}"><div><b>${esc(label(t))}</b><div class="mut">${live(t).length} ta savol</div></div><div>${st}</div></div>`;
@@ -819,7 +759,7 @@ function startTest(id) {
   const o = ordered();
   if (o.findIndex(t => t.id === id) > unlockedIdx(S.user.id)) return;
   const t = o.find(x => x.id === id);
-  S.shuf = {}; S.tt = {}; S.t0 = S.tl = Date.now();
+  S.shuf = {}; S.tt = {}; S.cur = 0; S.resp = {}; S.t0 = S.tl = Date.now();
   live(t).forEach(q => {
     let a = [];
     if (q.tur === 'multiple' || q.tur === 'situational') { a = [0, 1, 2, 3].filter(j => q.o[j]); if (q.shuf === 'ha') shuf(a); }
@@ -846,11 +786,20 @@ function tick(e) {
   if (m && S.tt[m[1]] == null) { const n = Date.now(); S.tt[m[1]] = Math.round((n - S.tl) / 1000); S.tl = n; }
 }
 function takeView() {
-  const t = db.tests.find(x => x.id === S.take);
+  const t = db.tests.find(x => x.id === S.take), L = live(t), i = Math.min(S.cur || 0, L.length - 1), last = i === L.length - 1;
+  const pct = Math.round(i / L.length * 100);
   return `<div class="wrap"><div class="card" onchange="tick(event)"><h2>${esc(label(t))}</h2>
-  ${live(t).map(qHtml).join('')}
-  <button class="btn gold" onclick="finish()">Yakunlash</button>
-  <button class="btn ghost" onclick="S.take=null;render()">Bekor qilish</button></div></div>`;
+  <div class="mut">Savol ${i + 1} / ${L.length}</div>
+  <div style="height:6px;background:#e5e7eb;border-radius:3px;margin:8px 0 12px"><div style="height:6px;width:${pct}%;background:#c9a227;border-radius:3px"></div></div>
+  ${qHtml(L[i], i)}
+  <button class="btn gold" onclick="${last ? 'finish()' : 'nextQ()'}">${last ? 'Yakunlash' : 'Keyingi savol'}</button>
+  <button class="btn ghost" onclick="if(confirm('Test bekor qilinsinmi? Natija saqlanmaydi.')){S.take=null;render()}">Bekor qilish</button></div></div>`;
+}
+function nextQ() {
+  const t = db.tests.find(x => x.id === S.take), L = live(t), i = S.cur || 0, q = L[i];
+  const r = readResp(q, i);
+  if (gradeQ(q, r).blank && !confirm("Bu savolga javob berilmadi. Keyingisiga o'tasizmi? Qaytib bo'lmaydi.")) return;
+  S.resp[i] = r; S.cur = i + 1; render(); window.scrollTo(0, 0);
 }
 const nz = x => NA(x).replace(/\s+/g, ' ').toLowerCase();
 function readResp(q, i) {
@@ -871,16 +820,18 @@ function gradeQ(q, r) {
 }
 function finish() {
   const t = db.tests.find(x => x.id === S.take), L = live(t);
-  const G = L.map((q, i) => gradeQ(q, readResp(q, i)));
-  if (G.some(g => g.blank) && !confirm("Ba'zi savollarga javob berilmadi. Baribir yakunlaysizmi?")) return;
+  const ci = S.cur || 0, rl = readResp(L[ci], ci);
+  if (gradeQ(L[ci], rl).blank && !confirm("Oxirgi savolga javob berilmadi. Baribir yakunlaysizmi?")) return;
+  S.resp[ci] = rl;
+  const G = L.map((q, i) => gradeQ(q, S.resp[i]));
   let sc = 0, tot = 0;
   const det = L.map((q, i) => { const b = q.ball || 1; tot += b; if (G[i].ok) sc += b; return { q: q.id, sel: G[i].sel, ok: G[i].ok, t: S.tt[i] || 0 }; });
-  const att = attNo(S.user.id, t.id) + 1;
+  const att = db.results.filter(r => r.sid === S.user.id && r.tid === t.id).length + 1;
   const r = { tid: t.id, sid: S.user.id, score: Math.round(sc * 100) / 100, total: Math.round(tot * 100) / 100, det, att, date: Date.now() };
-  db.results.push(r); prune(); save();
+  db.results.push(r); save(); api('addResult', { r }).catch(() => alert("Natija serverga yuborilmadi. Internetni tekshiring."));
   S.take = null; S.out = { tid: t.id, r }; render(); window.scrollTo(0, 0);
 }
-/* Faqat 90% va undan yuqori bo'lganda ball, to'g'ri javoblar va izohlar ko'rsatiladi */
+/* Faqat 100% bo'lganda ball, to'g'ri javoblar va izohlar ko'rsatiladi */
 const ansText = q => {
   const T = q.tur;
   if (T === 'multiple' || T === 'situational') return `${'ABCD'[q.a]}) ${q.o[q.a]}`;
@@ -890,16 +841,19 @@ const ansText = q => {
   return (q.acc || []).join(' / ');
 };
 function reviewHtml(t, r) {
-  return `<p><b>Ball: ${r.score}/${r.total}</b></p>` + live(t).map((q, i) => `<div class="q"><b>${i + 1}. ${esc(q.q)}</b>
-  <div class="ok">To'g'ri javob: ${esc(ansText(q))}</div>${q.izoh ? `<div class="mut">Izoh: ${esc(q.izoh)}</div>` : ''}</div>`).join('');
+  const opts = q => (q.tur === 'multiple' || q.tur === 'situational') && Array.isArray(q.o)
+    ? `<ol type="A" style="margin:6px 0 6px 22px">${q.o.map((o, k) => `<li class="${k === q.a ? 'ok' : ''}">${esc(o)}${k === q.a ? ' ✓' : ''}</li>`).join('')}</ol>` : '';
+  return `<p><b>Ball: ${r.score}/${r.total}</b></p>` + live(t).map((q, i) => `<div class="q" style="margin:14px 0"><b>${i + 1}. ${esc(q.q)}</b>${opts(q)}
+  <div class="ok">To'g'ri javob: ${esc(ansText(q))}</div>${q.izoh ? `<div class="mut">Izoh: ${esc(q.izoh)}</div>` : ''}${NA(q.bet) ? `<div class="mut">Darslik: ${esc(NA(q.bet))}-bet</div>` : ''}</div>`).join('');
 }
 function outView() {
-  const t = db.tests.find(x => x.id === S.out.tid), r = S.out.r, p = pct(r);
+  const t = db.tests.find(x => x.id === S.out.tid), r = S.out.r, p = pct(r), ok = p >= PASS;
+  const msg = ok ? (p === 100 ? "Tabriklaymiz! Mavzu to'liq o'zlashtirildi." : "Tabriklaymiz! Keyingi mavzu ochildi.") : (best(S.user.id, t.id) >= PASS ? "Bu mavzu avval o'tilgan. Mustahkamlash uchun yana urinib ko'rishingiz mumkin." : `Keyingi mavzu ochilishi uchun ${PASS}% natija kerak. Mavzuni takrorlab, qayta urinib ko'ring.`);
   return `<div class="wrap"><div class="card"><h2>${esc(label(t))}</h2>
-  ${p < PASS
-    ? `<div class="big">${p}%</div><p>Keyingi mavzu ochilishi uchun kamida 90% natija kerak. Mavzuni takrorlab, qayta urinib ko'ring.</p>
-       ${blockUntil(S.user.id, t.id) ? blockMsg(t.id) : `<button class="btn gold" onclick="startTest('${t.id}')">Qayta urinish</button>`}`
-    : `<div class="big ok">${p}%</div><p>Tabriklaymiz! Mavzu o'zlashtirildi. Quyida barcha savollarning javob kaliti.</p>${reviewHtml(t, r)}`}
+  <div class="big ${ok ? 'ok' : ''}">${p}%</div><p>${msg}</p>${p < 100 ? `<p class="mut">Ball: ${r.score}/${r.total}</p>` : ''}
+  ${sqHtml(r)}${r.det ? `<p class="mut">Yashil: to'g'ri, qizil: noto'g'ri.</p>` : ''}
+  ${ok ? '' : (blockUntil(S.user.id, t.id) ? blockMsg(t.id) : `<button class="btn gold" onclick="startTest('${t.id}')">Qayta urinish</button>`)}
+  ${p === 100 ? reviewHtml(t, r) : ''}
   <button class="btn ghost" onclick="S.out=null;S.tab='tests';render()">Mavzular ro'yxati</button></div>${recCard()}</div>`;
 }
 function sRes() {
@@ -907,7 +861,7 @@ function sRes() {
   if (!rs.length) return `<div class="card"><h2>Natijalarim</h2><p class="mut">Hali test topshirmagansiz. «Mavzularim» bo'limiga o'ting.</p></div>`;
   return `<div class="card"><h2>Natijalarim</h2><div class="tw"><table><tr><th>Mavzu</th><th>Natija</th><th>Sana</th><th></th></tr>
   ${rs.map(r => `<tr><td>${esc(tName(r.tid))}</td><td>${pct(r)}%</td><td>${fmt(r.date)}</td>
-  <td>${pct(r) >= PASS ? `<button class="btn ghost" onclick="S.out={tid:'${r.tid}',r:db.results.find(x=>x.sid===S.user.id&&x.date===${r.date})};render()">Ko'rish</button>` : ''}</td></tr>`).join('')}</table></div></div>`;
+  <td>${`<button class="btn ghost" onclick="S.out={tid:'${r.tid}',r:db.results.find(x=>x.sid===S.user.id&&x.date===${r.date})};render()">Ko'rish</button>`}</td></tr>`).join('')}</table></div></div>`;
 }
 
 /* ===== Yangi: reyting, tahlil, chat ===== */
@@ -929,8 +883,8 @@ function ratingHtml(lim, me) {
   const row = (x, i) => `<tr class="${x.s.id === me ? 'meR' : ''}"><td>${i + 1}</td><td>${esc(sname(x.s))}${x.s.id === me ? ' (siz)' : ''}</td><td>${esc(x.s.cls || '')}</td><td>${x.done}/${x.n}</td><td><b>${x.avg}%</b></td></tr>`;
   const mi = me ? rk.findIndex(x => x.s.id === me) : -1;
   const rows = rk.slice(3, lim).map((x, i) => row(x, i + 3)).join('') + (mi >= lim ? row(rk[mi], mi) : '');
-  return pod + (rows ? `<div class="tw"><table><tr><th>№</th><th>O'quvchi</th><th>Sinf</th><th>O'zlashtirilgan</th><th>O'rtacha</th></tr>${rows}</table></div>` : '') +
-    `<p class="mut">Tartib: avval o'zlashtirilgan (90%+) mavzular soni, so'ng o'rtacha natija bo'yicha.</p>`;
+  return pod + (rows ? `<div class="tw"><table><tr><th>№</th><th>O'quvchi</th><th>Sinf</th><th>O'tilgan mavzu</th><th>O'rtacha</th></tr>${rows}</table></div>` : '') +
+    `<p class="mut">Tartib: avval o'tilgan (${PASS}%+) mavzular soni, so'ng o'rtacha natija bo'yicha.</p>`;
 }
 const tRate = () => `<div class="card"><h2>Umumiy reyting</h2>${ratingHtml(999)}</div>`;
 const sRate = () => `<div class="card"><h2>Umumiy reyting</h2>${ratingHtml(999, S.user.id)}</div>`;
@@ -941,22 +895,24 @@ function barRow(n, p, sub) {
   return `<div style="margin:12px 0"><div class="row"><span>${esc(n)}</span><b class="${c}">${p}% · ${l}</b></div><div class="bar"><i class="${c}" style="width:${p}%"></i></div>${sub ? `<div class="mut">${esc(sub)}</div>` : ''}</div>`;
 }
 function anCls() {
-  const ids = db.tests.map(t => t.id), res = db.results.filter(r => ids.includes(r.tid));
-  const rows = db.students.map(s => { const m = res.filter(r => r.sid === s.id), tids = [...new Set(m.map(r => r.tid))];
-    return { s, n: tids.length, tries: tids.reduce((a, t) => a + attNo(s.id, t), 0), avg: tids.length ? Math.round(tids.reduce((a, t) => a + best(s.id, t), 0) / tids.length) : 0 }; }).sort((a, b) => b.n - a.n || b.avg - a.avg);
-  const tries = rows.reduce((a, x) => a + x.tries, 0), maxN = Math.max(1, ordered().length, ...rows.map(x => x.n));
-  const B = agg2(res);
-  const bl = BLUMN.map((n, i) => ({ n, p: B.blum[i] ? Math.round(B.blum[i].c / B.blum[i].n * 100) : null }));
-  const ses = (db.sessions || []).filter(x => db.students.some(s => s.id === x.sid));
-  const cnt = db.students.map(s => ({ n: sname(s), v: ses.filter(x => x.sid === s.id).length })).filter(x => x.v).sort((a, b) => b.v - a.v);
-  const dur = x => Math.max(1, Math.round((x.out - x.in) / 60000));
-  const none = `<p class="mut">O'quvchilar ro'yxati bo'sh.</p>`;
-  return `<div class="stats">${stat("O'quvchilar", db.students.length)}${stat('Testlar', ordered().length)}${stat('Jami urinishlar', tries)}</div>
-  <div class="g2"><div class="card"><h3>Har bir o'quvchi nechta test yechgan</h3>${rows.length ? rows.map(x => hbar(sname(x.s), x.n, maxN, `${x.n} ta test · ${x.tries} urinish`)).join('') : none}</div>
-  <div class="card"><h3>O'zlashtirish darajasi</h3><p class="mut">Har bir testdagi eng yaxshi natijalar o'rtachasi.</p>${rows.length ? [...rows].sort((a, b) => b.avg - a.avg).map(x => x.n ? hbar(sname(x.s), x.avg, 100, `${x.avg}%`, { ok: 'var(--ok)', mid: '#c9962b', bad: 'var(--red)' }[lvl(x.avg)[1]]) : hbar(sname(x.s), 0, 100, 'yechmagan')).join('') : none}</div></div>
-  <div class="card"><h3>Blum taksonomiyasi</h3>${bl.some(x => x.p !== null) ? radar(bl) : `<p class="mut">Hali natija yo'q.</p>`}</div>
-  <div class="card"><h3>Platformaga kirishlar (Pareto)</h3>${cnt.length ? `<p class="mut">Ustun: kirishlar soni. Oltin chiziq: jamlangan ulush.</p>${pareto(cnt)}
-  <h3 style="margin-top:14px">Oxirgi kirishlar</h3><div class="tw"><table><tr><th>O'quvchi</th><th>Kirgan</th><th>Chiqqan (taxminan)</th><th>Daqiqa</th></tr>${[...ses].reverse().slice(0, 50).map(x => `<tr><td>${esc(stName(x.sid))}</td><td>${fdt(x.in)}</td><td>${fdt(x.out)}</td><td>${dur(x)}</td></tr>`).join('')}</table></div>` : `<p class="mut">Hali kirish yozilmagan.</p>`}</div>`;
+  if (!db.results.length) return `<div class="card"><p class="mut">Hali natija yo'q. O'quvchilar test topshirgach, umumiy tahlil shu yerda paydo bo'ladi.</p></div>`;
+  const rk = ranking(), avg = rk.length ? Math.round(rk.reduce((a, x) => a + x.avg, 0) / rk.length) : 0;
+  const C = (n, v) => `<div class="card"><div class="mut">${n}</div><div class="big2">${v}</div></div>`;
+  const tests = ordered().map(t => { const v = db.students.filter(s => db.results.some(r => r.sid === s.id && r.tid === t.id)).map(s => best(s.id, t.id)); return { t, n: v.length, p: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0 }; }).filter(x => x.n);
+  const qs = {};
+  db.results.forEach(r => {
+    const t = db.tests.find(x => x.id === r.tid);
+    if (!t || !r.det) return;
+    r.det.forEach(d => { const q = t.qs.find(x => x.id === d.q); if (!q) return; const o = qs[d.q] = qs[d.q] || { q: q.q, t: t.mavzu, n: 0, c: 0 }; o.n++; if (d.ok) o.c++; });
+  });
+  const hard = Object.values(qs).filter(o => o.n >= 2).map(o => ({ ...o, p: Math.round(o.c / o.n * 100) })).sort((a, b) => a.p - b.p).slice(0, 5);
+  const weak = rk.filter(x => x.avg < 60), idle = db.students.length - rk.length;
+  return `<div class="stats">${C("O'quvchilar", db.students.length)}${C('Test topshirgan', rk.length)}${C("O'rtacha natija", avg + '%')}${C('Jami urinishlar', db.results.length)}</div>
+  <div class="g2"><div class="card"><h3>Mavzular bo'yicha o'rtacha</h3>${tests.map(x => barRow(label(x.t), x.p, `${x.n} ta o'quvchi topshirgan`)).join('')}</div>
+  <div class="card"><h3>Eng qiyin savollar</h3>${hard.length ? hard.map(o => barRow(o.q.slice(0, 90), o.p, `${o.t}-mavzu · ${o.n} marta javob berilgan`)).join('') : `<p class="mut">Ma'lumot yetarli emas: savol kamida 2 marta yechilishi kerak.</p>`}</div></div>
+  <div class="card"><h3>Diqqat talab qiladigan o'quvchilar</h3><p class="mut">O'rtacha natijasi 60% dan past.</p>
+  ${weak.length ? weak.map(x => `<div class="row" style="padding:6px 0"><span>${esc(sname(x.s))} <span class="mut">${esc(x.s.cls || '')}</span></span><b class="bad">${x.avg}%</b><button class="btn ghost" onclick="S.cs='${x.s.id}';S.tab='chat';render()">Xabar yozish</button></div>`).join('') : `<p class="ok">Hozircha bunday o'quvchi yo'q.</p>`}
+  ${idle > 0 ? `<p class="mut">Hali test topshirmaganlar: ${idle} ta.</p>` : ''}</div>`;
 }
 
 /* ===== Chat ===== */
@@ -964,8 +920,11 @@ let MR = null, CH = [];
 const unreadN = () => !S.user ? 0 : S.user.role === 'teacher' ? db.msgs.filter(m => m.by === 'student' && !m.read).length : db.msgs.filter(m => m.sid === S.user.id && m.by === 'teacher' && !m.read).length;
 const unread = () => { const n = unreadN(); return n ? ` <b class="bdg">${n}</b>` : ''; };
 const attHtml = a => {
-  if (!a || !/^data:/.test(a.data)) return '';
-  const d = esc(a.data), n = esc(a.name), t = a.type || '';
+  if (!a) return '';
+  const dat = a.data && /^data:/.test(a.data) ? a.data : ATTC[a.id];
+  const n = esc(a.name), t = a.type || '';
+  if (!dat) return `<button class="btn ghost" onclick="loadAtt(${+a.id})">${ic('file')} ${n}${a.size ? ' (' + Math.max(1, Math.round(a.size / 1024)) + ' KB)' : ''}: ochish</button>`;
+  const d = esc(dat);
   if (t.startsWith('audio')) return `<audio controls src="${d}"></audio>`;
   if (t.startsWith('image')) return `<img class="ai" src="${d}" alt="${n}">`;
   return `<a class="fa" href="${d}" download="${n}">Fayl: ${n}</a>`;
@@ -997,29 +956,32 @@ async function recToggle() {
     MR.start(); S.rec = true; render();
   } catch (e) { S.note = "Mikrofonga ruxsat berilmadi."; render(); }
 }
-function sendMsg() {
+let SENDING = false;
+async function sendMsg() {
   const t = ($('cm').value || '').trim(), by = S.user.role === 'teacher' ? 'teacher' : 'student', sid = by === 'teacher' ? S.cs : S.user.id;
   if (MR && MR.state === 'recording') { S.note = "Avval audio yozuvni to'xtating."; render(); return; }
   if (!sid || (!t && !S.att)) { S.note = "Matn yozing yoki fayl biriktiring."; render(); return; }
-  db.msgs.push({ id: uid(), sid, by, text: t, att: S.att || null, ts: Date.now(), read: false });
-  if (!save()) { db.msgs.pop(); S.note = "Xotira to'ldi. Kichikroq fayl yuboring."; render(); return; }
-  S.att = null; S.draft = ''; S.note = ''; render();
+  if (SENDING) return;
+  SENDING = true; const att = S.att || null;
+  try {
+    const r = await api('sendMsg', { sid, text: t, att });
+    if (att && r.msg.att) ATTC[r.msg.att.id] = att.data;
+    db.msgs.push(r.msg);
+  } catch (e) { SENDING = false; S.draft = t; S.note = e.message; render(); return; }
+  SENDING = false; S.att = null; S.draft = ''; S.note = ''; render();
 }
 function sChat() {
-  const sid = S.user.id; let ch = false;
-  db.msgs.forEach(m => { if (m.sid === sid && m.by === 'teacher' && !m.read) { m.read = true; ch = true; } });
-  if (ch) save();
+  const sid = S.user.id; markRead(sid);
   return `<div class="card"><h2>Ustoz bilan chat</h2>${thread(sid, 'student')}${composer()}</div>`;
 }
 function tChat() {
   if (!db.students.length) return `<div class="card"><h2>Chat</h2><p class="mut">Avval «O'quvchilar» bo'limida o'quvchi qo'shing.</p></div>`;
   const sel = db.students.find(x => x.id === S.cs);
-  if (sel) { let ch = false; db.msgs.forEach(m => { if (m.sid === sel.id && m.by === 'student' && !m.read) { m.read = true; ch = true; } }); if (ch) save(); }
+  if (sel) markRead(sel.id);
   const list = db.students.map(s => { const lm = db.msgs.filter(m => m.sid === s.id); return { s, last: lm[lm.length - 1], un: lm.filter(m => m.by === 'student' && !m.read).length }; }).sort((a, b) => (b.last ? b.last.ts : 0) - (a.last ? a.last.ts : 0));
   const L = list.map(x => `<button class="stb ${sel && sel.id === x.s.id ? 'on' : ''}" onclick="S.cs='${x.s.id}';S.note='';S.att=null;S.draft='';render()"><b>${esc(sname(x.s))}</b>${x.un ? ` <span class="bdg">${x.un}</span>` : ''}<div class="mut">${x.last ? esc((x.last.text || 'Fayl yoki audio').slice(0, 40)) : esc(x.s.cls || "Xabar yo'q")}</div></button>`).join('');
   return `<div class="chat"><div class="card"><h3>O'quvchilar</h3>${L}</div><div class="card">${sel ? `<h3>${esc(sname(sel))} <span class="mut">${esc(sel.cls || '')}</span></h3>${thread(sel.id, 'teacher')}${composer()}` : `<p class="mut">Suhbatni boshlash uchun o'quvchini tanlang.</p>`}</div></div>`;
 }
-window.addEventListener('storage', e => { if (e.key === KEY && S.user) { const l = load(); if (l) { db = l; db.gmsgs = db.gmsgs || []; db.gread = db.gread || {}; if (S.tab === 'gchat' && !S.take && !S.out && $('thr')) return gRefresh(); const c = $('cm'); if (!c || !c.value) render(); } } });
 
 /* ===== Ikonkalar ===== */
 const IP = {
@@ -1045,7 +1007,7 @@ const IP = {
  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[n] || ''}</svg>`;
-const TI = { gchat: 'users', add: 'upload', bank: 'layers', stud: 'users', res: 'table', an: 'chart', rate: 'trophy', mat: 'folder', chat: 'chat', prof: 'user', tests: 'book', mine: 'check', rec: 'file' };
+const TI = { add: 'upload', bank: 'layers', stud: 'users', res: 'table', an: 'chart', rate: 'trophy', mat: 'folder', chat: 'chat', prof: 'user', tests: 'book', mine: 'check', rec: 'file' };
 
 /* ===== Materiallar (qo'shimcha dars, mashg'ulot, audio) ===== */
 const KIND = { dars: "Qo'shimcha darslar", mash: "Mashg'ulotlar", audio: 'Audio (tinglash uchun)' };
@@ -1061,16 +1023,19 @@ function pickMat(f) {
   };
   r.readAsDataURL(f);
 }
-function saveMat() {
+async function saveMat() {
   const title = ($('mt').value || '').trim() || (S.matf ? S.matf.name : '');
   if (!S.matf) { S.note = 'Fayl tanlang.'; render(); return; }
-  db.mats.push({ id: uid(), kind: S.mk || 'dars', title, desc: ($('md').value || '').trim(), att: S.matf, ts: Date.now() });
-  if (!save()) { db.mats.pop(); S.note = "Xotira to'ldi. Kichikroq fayl yuklang yoki eski materialni o'chiring."; render(); return; }
+  try {
+    const r = await api('addMat', { kind: S.mk || 'dars', title, desc: ($('md').value || '').trim(), att: S.matf });
+    ATTC[r.mat.att.id] = S.matf.data; db.mats.push(r.mat);
+  } catch (e) { S.note = e.message; render(); return; }
   S.matf = null; S.mk = 'dars'; S.note = "Yuklandi. O'quvchilar «Materiallar» bo'limida ko'radi."; render();
 }
-function delMat(id) {
+async function delMat(id) {
   if (!confirm("Material o'chirilsinmi?")) return;
-  db.mats = db.mats.filter(m => m.id !== id); save(); render();
+  try { await api('delMat', { id: +id }); db.mats = db.mats.filter(m => String(m.id) !== String(id)); render(); }
+  catch (e) { alert(e.message); }
 }
 function matList(edit) {
   if (!db.mats.length) return `<p class="mut">Hali material yuklanmagan.</p>`;
@@ -1095,80 +1060,33 @@ const sMat = () => `<div class="card"><h2>${ic('folder')} Materiallar</h2>${matL
 
 /* ===== Tavsiyalar, bloklash, aloqa, tiklash ===== */
 const CFG = { EMAILJS: { service: 'service_t927xhs', template: 'template_bxuur4n', key: 'Dzn-IIMA9JtOHKjP_' } }; // emailjs.com ma'lumotlarini shu yerga yozing
-/* ===== Umumiy chat ===== */
-db.gmsgs = db.gmsgs || [];
-db.gread = db.gread || {};
-const GMAX = 200;
-const gMe = () => S.user.role === 'teacher' ? 'teacher' : S.user.id;
-const gName = id => id === 'teacher' ? 'Ustoz' : stName(id);
-const gColor = id => id === 'teacher' ? '#b8860b' : `hsl(${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)},60%,45%)`;
-const gUnread = () => { if (!S.user) return ''; const me = gMe(), n = db.gmsgs.filter(m => m.from !== me && m.ts > (db.gread[me] || 0)).length; return n ? ` <b class="bdg">${n}</b>` : ''; };
-const gShort = m => (m.text || (m.att && m.att.name) || '').slice(0, 60);
-const gDay = ts => { const d = new Date(ts), M = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']; return `${d.getDate()}-${M[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}`; };
-function gList() {
-  const me = gMe(), last = db.gmsgs.length ? db.gmsgs[db.gmsgs.length - 1].ts : 0;
-  if (last > (db.gread[me] || 0)) { db.gread[me] = last; save(); }
-  let day = '', prev = '';
-  return db.gmsgs.map(m => {
-    const mine = m.from === me, d = gDay(m.ts), newDay = d !== day, first = newDay || m.from !== prev;
-    day = d; prev = m.from;
-    const q = m.re && db.gmsgs.find(x => x.id === m.re);
-    return `${newDay ? `<div class="gd"><span>${d}</span></div>` : ''}<div class="gr ${mine ? 'mine' : ''} ${first ? 'first' : ''}">
-    ${mine ? '' : `<div class="gav" style="${first ? 'background:' + gColor(m.from) : 'visibility:hidden'}">${esc((gName(m.from)[0] || '?').toUpperCase())}</div>`}
-    <div class="gb" id="g-${esc(m.id)}">${!mine && first ? `<div class="gn" style="color:${gColor(m.from)}">${esc(gName(m.from))}</div>` : ''}
-    ${m.re ? `<div class="gq">${q ? `<b>${esc(gName(q.from))}</b><br>${esc(gShort(q))}` : "O'chirilgan xabar"}</div>` : ''}
-    ${m.text ? `<div class="gt">${esc(m.text)}</div>` : ''}${attHtml(m.att)}
-    <div class="gm"><button onclick="gReply('${m.id}')">Javob</button>${mine || me === 'teacher' ? `<button onclick="gDel('${m.id}')">O'chirish</button>` : ''}<span>${fdt(m.ts).slice(11)}</span></div></div></div>`;
-  }).join('') || `<p class="gd"><span>Hali xabar yo'q. Birinchi bo'lib yozing.</span></p>`;
-}
-function gChat() {
-  const re = S.reply && db.gmsgs.find(x => x.id === S.reply);
-  return `<div class="gc"><div class="gh"><b>Umumiy chat</b><span>${db.students.length} o'quvchi va ustoz</span></div>
-  <div class="thr gthr" id="thr">${gList()}</div>
-  ${re ? `<div class="gbar"><div><b>${esc(gName(re.from))}</b> ${esc(gShort(re))}</div><button onclick="S.reply=null;render()" aria-label="Javobni bekor qilish">✕</button></div>` : ''}
-  ${S.att ? `<div class="gbar"><div>Biriktirildi: ${esc(S.att.name)}</div><button onclick="S.att=null;render()" aria-label="Faylni olib tashlash">✕</button></div>` : ''}
-  <div class="gin"><label class="gbt" title="Fayl biriktirish">${ic('file')}<input type="file" hidden onchange="pickFile(this.files[0])"></label>
-  <textarea id="cm" rows="1" aria-label="Xabar matni" placeholder="Xabar..." oninput="S.draft=this.value" onkeydown="gKey(event)">${esc(S.draft || '')}</textarea>
-  <button class="gbt ${S.rec ? 'rec' : ''}" onclick="recToggle()" aria-label="${S.rec ? "Yozishni to'xtatish" : 'Audio yozish'}">${ic('mic')}</button>
-  <button class="gbt send" onclick="gSend()" aria-label="Yuborish">${ic('send')}</button></div>${note()}</div>`;
-}
-function gRefresh() { const b = $('thr'), end = b.scrollHeight - b.scrollTop - b.clientHeight < 60; b.innerHTML = gList(); if (end) b.scrollTop = b.scrollHeight; }
-function gKey(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); gSend(); } }
-function gSend() {
-  const t = ($('cm').value || '').trim();
-  if (MR && MR.state === 'recording') { S.note = "Avval audio yozuvni to'xtating."; render(); return; }
-  if (!t && !S.att) return;
-  const old = db.gmsgs;
-  db.gmsgs = [...old, { id: uid(), from: gMe(), text: t, att: S.att || null, re: S.reply || null, ts: Date.now() }].slice(-GMAX);
-  if (!save()) { db.gmsgs = old; S.note = "Xotira to'ldi. Kichikroq fayl yuboring."; render(); return; }
-  S.att = null; S.draft = ''; S.reply = null; S.note = ''; render(); $('cm').focus();
-}
-function gReply(id) { S.reply = id; render(); $('cm').focus(); }
-function gDel(id) {
-  if (!confirm("Xabar o'chirilsinmi?")) return;
-  db.gmsgs = db.gmsgs.filter(m => m.id !== id); if (S.reply === id) S.reply = null; save(); render();
-}
-
 function recsOf(rs) {
-  const B = agg2(rs), P = o => Math.round(o.c / o.n * 100), rec = [];
-  Object.values(B.mav).sort((a, b) => cmp(a.t, b.t)).filter(o => P(o) < 60).forEach(o => rec.push(`<b>${esc(o.name)}</b> mavzusini qayta o'qing (${P(o)}%).`));
-  Object.values(B.bb).map(o => Object.assign(o, { p: P(o) })).filter(o => o.p < 60).sort((a, b) => a.p - b.p).slice(0, 8).forEach(o => {
-    const pg = o.wb.size ? o.wb : o.ab;
-    rec.push(`${o.t.mavzu}-mavzu, <b>${esc(o.bb)}</b> bilim birligi: ${pg.size ? "darslikning <b>" + esc(pagesTxt(pg)) + "-betini</b> qayta o'qing" : "tegishli bo'limni qayta o'qing"} (${o.p}%).`);
+  const items = [];
+  rs.forEach(r => {
+    const t = db.tests.find(x => x.id === r.tid);
+    if (!t || !r.det) return;
+    const wr = r.det.filter(d => !d.ok).map(d => t.qs.find(x => x.id === d.q)).filter(Boolean);
+    if (wr.length) items.push({ t, wr, tot: r.det.length });
   });
-  BLUMN.forEach((nm, i) => { const o = B.blum[i]; if (o && P(o) < 60) rec.push(`<b>${nm}</b> darajasida zaif (${P(o)}%): ${ADV[nm]}`); });
-  return rec;
+  items.sort((a, b) => b.wr.length / b.tot - a.wr.length / a.tot);
+  return items.slice(0, 5).map(({ t, wr, tot }) => {
+    const pg = new Set(wr.map(q => NA(q.bet)).filter(Boolean));
+    const head = `<b>${esc(label(t))}</b> (${tot} ta savoldan ${wr.length} tasida xato): ` + (pg.size
+      ? `darslikning <b>${esc(pagesTxt(pg))}-${pg.size > 1 ? 'betlarini' : 'betini'}</b> qayta o'qing.`
+      : "darslikdagi shu mavzuni qayta o'qing.");
+    const pts = wr.slice(0, 3).map(q => `<li>${NA(q.bet) ? `<b>${esc(NA(q.bet))}-bet:</b> ` : ''}«${esc(q.q.slice(0, 110))}${q.q.length > 110 ? '…' : ''}» savoliga e'tibor bering. ${q.izoh ? esc(q.izoh) : ''}</li>`).join('');
+    return `${head}<div class="mut" style="margin-top:4px">Xato qilingan joylar:</div><ul style="margin:4px 0 0 18px">${pts}</ul>`;
+  });
 }
 function recCard() {
-  const last = myRes().reduce((m, r) => !m || r.date > m.date ? r : m, null);
-  const rs = last ? [last] : [], rec = last ? recsOf(rs) : [];
-  return `<div class="card"><h2>${ic('file')} Tavsiyalar</h2>${!rs.length ? `<p class="mut">Test topshirgach, tavsiyalar shu yerda paydo bo'ladi.</p>` : rec.length ? `<p class="mut">Eng oxirgi test natijangiz asosida:</p><ol class="rec">${rec.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="ok">Barcha ko'rsatkichlar yaxshi. Keyingi mavzuga o'tishingiz mumkin.</p>`}</div>`;
+  const rs = lastRes(S.user.id), rec = rs.length ? recsOf(rs) : [];
+  return `<div class="card"><h2>${ic('file')} Tavsiyalar</h2>${!rs.length ? `<p class="mut">Test topshirgach, tavsiyalar shu yerda paydo bo'ladi.</p>` : rec.length ? `<p class="mut">Test natijalaringiz asosida:</p><ol class="rec">${rec.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="ok">Barcha ko'rsatkichlar yaxshi. Keyingi mavzuga o'tishingiz mumkin.</p>`}</div>`;
 }
-/* 2 marta ketma-ket 100% bo'lmasa: 24 soatga blok */
+/* 2 marta ketma-ket 100% bo'lmasa: 6 soatga blok */
 function blockUntil(sid, tid) {
   const rs = db.results.filter(r => r.sid === sid && r.tid === tid).sort((a, b) => a.date - b.date);
-  let st = 0, until = 0;
-  rs.forEach(r => { if (pct(r) >= PASS) st = 0; else if (++st >= 2) { until = r.date + 864e5; st = 0; } });
+  let st = 0, until = 0, passed = false;
+  rs.forEach(r => { if (passed) return; if (pct(r) >= PASS) { passed = true; st = 0; } else if (++st >= 2) { until = r.date + 216e5; st = 0; } });
   return until > Date.now() ? until : 0;
 }
 const leftTxt = ms => { const m = Math.max(1, Math.ceil((ms - Date.now()) / 6e4)), h = Math.floor(m / 60); return h ? `${h} soat ${m % 60} daqiqa` : `${m} daqiqa`; };
@@ -1241,31 +1159,7 @@ const fgPanel = () => !S.fgo ? '' : `<div class="card lg2"><h3>${ic('mail')} O'q
 
 /* Bosh sahifa */
 
-render();
-</script>
-<script>
-/* Har bir parol maydoniga ko'z tugmasi qo'shiladi (sahifa qayta chizilganda ham) */
-(() => {
-  const svg = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const OPEN = svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
-  const SHUT = svg('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.500 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.500 7 10 7a9.700 9.700 0 0 0 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
-  const add = () => document.querySelectorAll('input[type=password]:not([data-eye])').forEach(i => {
-    i.dataset.eye = '1';
-    const box = document.createElement('span'), b = document.createElement('button');
-    box.className = 'pw'; b.type = 'button'; b.className = 'eye';
-    const set = show => {
-      i.type = show ? 'text' : 'password';
-      b.innerHTML = show ? OPEN : SHUT;
-      b.setAttribute('aria-label', show ? 'Parolni yashirish' : "Parolni ko'rsatish");
-      b.title = b.getAttribute('aria-label');
-    };
-    b.onclick = () => set(i.type === 'password');
-    i.autocapitalize = 'off'; i.spellcheck = false;
-    i.before(box); box.append(i, b); set(false);
-  });
-  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
-  add();
-})();
+boot();
 </script>
 </body>
 </html>
