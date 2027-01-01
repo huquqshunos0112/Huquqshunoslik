@@ -29,6 +29,8 @@ async function putRow(id, data) {
 
 // Xabarlar, materiallar va fayllar: har biri alohida qator (ID oralig'i bo'yicha).
 const MSG0 = 100000000, MSG1 = 800000000, MAT0 = 800000000, MAT1 = 900000000, ATT0 = 900000000, ATT1 = 2000000000;
+// Umumiy chat uchun alohida oraliq (1 va 2-qatorlar asosiy ma'lumotlar).
+const GEN0 = 1000000, GEN1 = 100000000;
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a));
 async function insertRow(a, b, data) {
   for (let i = 0; i < 4; i++) {
@@ -44,6 +46,13 @@ async function listRows(a, b, extra) {
   if (!r.ok) throw new Error("Bazadan o'qib bo'lmadi (" + r.status + ")");
   return r.json();
 }
+async function listGen() {
+  const r = await fetch(`${BASE}/app_data?id=gte.${GEN0}&id=lt.${GEN1}&data->>deleted=is.null&select=id,data&order=data->>ts.desc&limit=200`, { headers: H });
+  if (!r.ok) throw new Error("Bazadan o'qib bo'lmadi (" + r.status + ")");
+  return r.json();
+}
+// Platformaga kirishlar (qachon kirgan, qancha turgan).
+const SES0 = 100000, SES1 = 1000000;
 const liveRows = (rows) => rows.filter((r) => r.data && !r.data.deleted).map((r) => ({ id: r.id, ...r.data }));
 async function makeAtt(a, owner) {
   if (!a || typeof a.data !== "string" || !a.data.startsWith("data:") || a.data.length > 2900000) return null;
@@ -101,14 +110,14 @@ module.exports = async (req, res) => {
   const b = req.body || {};
   const exp = () => Date.now() + 12 * 3600 * 1000;
   try {
-    if (["sync", "sendMsg", "markRead", "addMat", "delMat", "getAtt"].includes(b.action)) {
+    if (["sync", "sendMsg", "markRead", "addMat", "delMat", "getAtt", "sendGen", "delGen", "ping", "sessions"].includes(b.action)) {
       const p = verify(b.token);
       if (!p) return res.status(401).json({ error: "Seans tugagan. Qayta kiring." });
       const T = p.role === "teacher";
       if (b.action === "sync") {
         const own = T ? "" : `&data->>sid=eq.${encodeURIComponent(p.id)}`;
-        const [m, t] = await Promise.all([listRows(MSG0, MSG1, own), listRows(MAT0, MAT1)]);
-        return res.json({ msgs: liveRows(m), mats: liveRows(t) });
+        const [m, t, g] = await Promise.all([listRows(MSG0, MSG1, own), listRows(MAT0, MAT1), listGen()]);
+        return res.json({ msgs: liveRows(m), mats: liveRows(t), gen: liveRows(g) });
       }
       if (b.action === "sendMsg") {
         const text = String(b.text || "").slice(0, 4000);
@@ -119,6 +128,41 @@ module.exports = async (req, res) => {
         const msg = { sid, by: T ? "teacher" : "student", text, ts: Date.now(), read: false, att };
         const id = await insertRow(MSG0, MSG1, msg);
         return res.json({ msg: { id, ...msg } });
+      }
+      if (b.action === "ping") {
+        if (T) return res.json({ ok: true });
+        const now = Date.now(), id = Number(b.id);
+        if (id >= SES0 && id < SES1) {
+          const row = await getRow(id, null);
+          if (row && row.sid === p.id && now - row.last < 5 * 60000) {
+            await putRow(id, { ...row, last: now });
+            return res.json({ id });
+          }
+        }
+        return res.json({ id: await insertRow(SES0, SES1, { sid: p.id, ts: now, last: now }) });
+      }
+      if (b.action === "sessions") {
+        if (!T) return res.status(403).json({ error: "Faqat o'qituvchi." });
+        return res.json({ ses: liveRows(await listRows(SES0, SES1)) });
+      }
+      if (b.action === "sendGen") {
+        const text = String(b.text || "").slice(0, 4000);
+        if (!text && !b.att) return res.status(400).json({ error: "Matn yozing yoki fayl biriktiring." });
+        const att = b.att ? await makeAtt(b.att, "@gen") : null;
+        if (b.att && !att) return res.status(400).json({ error: "Fayl juda katta yoki noto'g'ri." });
+        const msg = { from: T ? "teacher" : p.id, text, re: Number(b.re) || null, ts: Date.now(), att };
+        const id = await insertRow(GEN0, GEN1, msg);
+        return res.json({ msg: { id, ...msg } });
+      }
+      if (b.action === "delGen") {
+        const id = Number(b.id);
+        if (!(id >= GEN0 && id < GEN1)) return res.status(400).json({ error: "Noto'g'ri ID." });
+        const row = await getRow(id, null);
+        if (!row) return res.json({ ok: true });
+        if (!T && row.from !== p.id) return res.status(403).json({ error: "Ruxsat yo'q." });
+        if (row.att) await putRow(row.att.id, { deleted: true });
+        await putRow(id, { deleted: true });
+        return res.json({ ok: true });
       }
       if (b.action === "markRead") {
         const sid = T ? String(b.sid || "") : p.id;
@@ -155,9 +199,20 @@ module.exports = async (req, res) => {
         if (!(id >= ATT0 && id < ATT1)) return res.status(400).json({ error: "Noto'g'ri ID." });
         const a = await getRow(id, null);
         if (!a || a.deleted) return res.status(404).json({ error: "Fayl topilmadi." });
-        if (a.owner !== "mat" && !T && a.owner !== p.id) return res.status(403).json({ error: "Ruxsat yo'q." });
+        if (a.owner !== "mat" && a.owner !== "@gen" && !T && a.owner !== p.id) return res.status(403).json({ error: "Ruxsat yo'q." });
         return res.json({ name: a.name, type: a.type, data: a.data });
       }
+    }
+
+    // Bosh ekran rasmi (3-qator): hamma ko'radi, faqat o'qituvchi o'zgartiradi.
+    if (b.action === "bg") return res.json({ img: (await getRow(3, {})).img || "" });
+    if (b.action === "setBg") {
+      const p = verify(b.token);
+      if (!p || p.role !== "teacher") return res.status(401).json({ error: "Seans tugagan. Qayta kiring." });
+      const img = String(b.img || "");
+      if (img && (img.length > 1500000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(img))) return res.status(400).json({ error: "Rasm juda katta yoki noto'g'ri." });
+      await putRow(3, { img });
+      return res.json({ ok: true });
     }
 
     const d0 = await getRow(1, {});
